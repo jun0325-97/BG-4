@@ -10,6 +10,37 @@
   padding-bottom: calc(2rem + env(safe-area-inset-bottom));
 }
 
+// ── 특별 뱃지 스트립 ──────────────────────────────────────────
+.mypage-special-badges-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem 1.15rem;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+
+  .strip-title {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #a1a1aa;
+    letter-spacing: 0.05em;
+  }
+
+  .badges-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+}
+
+.mypage-details-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
 .mypage-header-apple {
   position: relative;
   z-index: 30;
@@ -190,12 +221,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: #f8fafc;
     border-radius: 20px;
     padding: 1rem 1.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(0, 0, 0, 0.04);
   }
 
   .stat-item {

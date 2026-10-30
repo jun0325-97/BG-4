@@ -1,0 +1,674 @@
+// src/pages/MyPage/components/MyPageCardDeck.scss
+// 🃏 마이페이지 상단 올인원 홀로그램 글래스 카드덱 스타일
+
+$font-num: "Montserrat", "Paperlogy", sans-serif;
+$ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+.mypage-card-deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: -0.25rem -0.5rem 0.5rem;
+}
+
+// ── 상단 네비 바 & 1위~4위 탭 ──────────────────────────────────
+.deck-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.5rem;
+
+  .deck-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #a1a1aa;
+    text-transform: uppercase;
+
+    .deck-sparkle {
+      color: #ffb433;
+    }
+  }
+
+  // 1위~4위 순서 미니 탭
+  .deck-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.04);
+    padding: 3px;
+    border-radius: 99px;
+  }
+
+  .deck-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+    border-radius: 99px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #71717a;
+    cursor: pointer;
+    transition: all 0.2s $ease-spring;
+
+    .tab-rank-num {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #a1a1aa;
+    }
+
+    &.active {
+      background: #ffffff;
+      color: #18181b;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+
+      .tab-rank-num {
+        color: var(--active-color, #fd5a46);
+      }
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+}
+
+// ── 카드 스테이지 ──────────────────────────────────────────────
+.deck-stage {
+  --card-w: min(80vw, 320px);
+  position: relative;
+  height: calc(var(--card-w) * 1.44);
+  margin: 0.2rem 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+
+  &.is-dragging {
+    cursor: grabbing;
+
+    .deck-card {
+      transition: none !important; // 드래그 중 지연 랙 100% 제거 (손끝 1:1 트래킹)
+    }
+
+    .deck-card__content {
+      animation-play-state: paused !important;
+    }
+  }
+
+  // 앰비언트 글로우 조명 (블러 필터 연산 없이 순수 radial-gradient로 0-cost 렌더링)
+  .deck-ambient-glow {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    width: calc(var(--card-w) * 0.95);
+    height: calc(var(--card-w) * 0.95);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--card-c) 0%, transparent 65%);
+    opacity: 0.22;
+    transition: background 0.4s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+// ── 홀로그램 카드 본체 (초경량 고성능 솔리드 아크릴) ───────────
+.deck-card {
+  --card-c: #058cd7;
+  --card-glow: rgba(5, 140, 215, 0.4);
+  --card-tint: rgba(5, 140, 215, 0.12);
+  --card-border: rgba(5, 140, 215, 0.35);
+  --card-dark: #035a8c;
+
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--card-w);
+  height: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+
+  // ⚡ 성능 최적화: backdrop-filter 제거하고 깨끗한 화이트 솔리드 베이스로 60fps 보장
+  background: #ffffff;
+  border: 1.5px solid rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 12px 28px -8px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.03);
+
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  box-sizing: border-box;
+
+  transition:
+    transform 0.45s $ease-spring,
+    opacity 0.3s ease;
+  will-change: transform;
+
+  &:not(.is-active) {
+    cursor: pointer;
+    filter: brightness(0.97);
+  }
+
+  // 📦 내부 콘텐츠 래퍼: transform 충돌 없는 독립 Y축 플로팅
+  .deck-card__content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem 1.15rem 0.95rem;
+    box-sizing: border-box;
+    will-change: transform;
+  }
+
+  // 🌊 활성 카드: 절제되고 부드러운 Idle Floating (GPU 가속 translate3d)
+  &.is-active {
+    box-shadow:
+      0 16px 36px -10px var(--card-glow),
+      0 4px 12px rgba(0, 0, 0, 0.04);
+
+    .deck-card__content {
+      animation: deck-card-float 4.2s ease-in-out infinite;
+    }
+  }
+
+  // 👑 1위 카드 전용 프리미엄 골드 보더
+  &.is-rank1 {
+    border: 2px solid #eab308;
+    box-shadow:
+      0 16px 38px -8px rgba(234, 179, 8, 0.35),
+      0 4px 12px rgba(0, 0, 0, 0.04);
+
+    .deck-card__holo-foil {
+      opacity: 0.18;
+    }
+  }
+
+  // 🌈 A. 무지개 홀로그램 포일 (mix-blend-mode 제거, 가벼운 파스텔 틴트)
+  &__holo-foil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: repeating-linear-gradient(
+      115deg,
+      rgba(255, 120, 120, 0.25) 0%,
+      rgba(255, 210, 100, 0.25) 6%,
+      rgba(130, 230, 150, 0.25) 12%,
+      rgba(120, 210, 255, 0.25) 18%,
+      rgba(180, 150, 255, 0.25) 24%,
+      rgba(255, 140, 220, 0.25) 30%,
+      rgba(255, 120, 120, 0.25) 36%
+    );
+    background-size: 200% 200%;
+    opacity: 0.12;
+    animation: deck-foil-drift 10s ease-in-out infinite alternate;
+  }
+
+  // ✨ B. 대각선 액체 광택 스윕 (mix-blend-mode 제거, 가벼운 화이트 스윕)
+  &__holo-sweep {
+    position: absolute;
+    inset: -30%;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(
+      120deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.45) 48%,
+      rgba(255, 255, 255, 0.55) 52%,
+      rgba(255, 255, 255, 0.45) 56%,
+      transparent 66%
+    );
+    opacity: 0.35;
+    animation: deck-sweep 8s ease-in-out infinite alternate;
+  }
+
+  &__sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+
+    .sparkle {
+      position: absolute;
+      color: #eab308;
+      text-shadow: 0 0 4px rgba(234, 179, 8, 0.6);
+      font-size: 0.95rem;
+      animation: deck-twinkle 2.8s ease-in-out infinite;
+
+      &.s1 { top: 12%; left: 14%; animation-delay: 0s; font-size: 0.85rem; }
+      &.s2 { top: 22%; right: 12%; animation-delay: 0.8s; font-size: 1.1rem; }
+      &.s3 { top: 56%; right: 14%; animation-delay: 1.6s; font-size: 0.9rem; }
+    }
+  }
+
+  // ── 카드 내부 콘텐츠 ──────────────────────────────────────────
+  &__header {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+
+    .rank-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+      .rank-num {
+        font-family: $font-num;
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: var(--card-c);
+      }
+
+      .rank-title {
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #27272a;
+        letter-spacing: -0.02em;
+      }
+    }
+
+    .genre-capsule {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #3f3f46;
+      background: var(--card-tint);
+      border: 1px solid var(--card-border);
+      padding: 4px 8px;
+      border-radius: 99px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+  }
+
+  // 캐릭터 영역
+  &__character-area {
+    position: relative;
+    z-index: 6;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+
+    // 🌾 캐릭터 뒤 은은한 그레인 그라데이션 SVG
+    .char-grain-aura {
+      position: absolute;
+      width: 142px;
+      height: 142px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.9;
+      transform: translateZ(0);
+    }
+
+    .char-img {
+      position: relative;
+      z-index: 2;
+      height: 124px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.12));
+    }
+  }
+
+  // 이름 및 승률
+  &__info {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 4px;
+    margin-bottom: 0.55rem;
+
+    .member-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #18181b;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+
+    .win-badge {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+
+      .win-label {
+        font-family: $font-num;
+        font-size: 0.62rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--card-c);
+      }
+
+      .win-rate {
+        font-family: $font-num;
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #18181b;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  // 🏅 특별 뱃지 목록 (가볍고 쨍한 클린 화이트 캡슐, backdrop-filter 0-cost)
+  &__badges-area {
+    position: relative;
+    z-index: 10;
+    margin-bottom: 0.55rem;
+  }
+
+  .deck-badges-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px;
+  }
+
+  .deck-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    // ⚡ backdrop-filter 제거! 산뜻한 순백색 + 마이크로 보더로 시인성과 성능 극대화
+    background: #ffffff;
+    border: 1px solid #e4e4e7;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: all 0.18s $ease-spring;
+
+    .badge-emoji {
+      font-size: 0.78rem;
+    }
+
+    .badge-label {
+      white-space: nowrap;
+    }
+
+    &:hover {
+      background: #fafafa;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    &.is-selected {
+      background: #ffffff;
+      color: var(--card-dark);
+      border-color: var(--card-c);
+      box-shadow:
+        0 3px 10px var(--card-glow),
+        0 0 0 1px var(--card-c) inset;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+
+  // 🛡️ 카드 내부 소프트 백드롭 (단순 알파 투명도, 블러 제거)
+  .deck-badge-backdrop {
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    background: rgba(15, 23, 42, 0.25);
+    z-index: 55;
+    animation: deck-fade-in 0.18s ease both;
+  }
+
+  // 🛡️ 카드 경계를 절대 벗어나지 않는 안전 팝오버 (backdrop-filter 제거, 솔리드 화이트)
+  .deck-badge-safe-popover {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 24px);
+    max-width: 284px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1.5px solid var(--card-border);
+    border-radius: 18px;
+    padding: 0.85rem 1rem;
+    box-shadow:
+      0 12px 28px -6px rgba(0, 0, 0, 0.14),
+      0 2px 6px rgba(0, 0, 0, 0.04);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: popover-center-in 0.2s $ease-spring both;
+
+    .popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+
+      .popover-title-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        .popover-emoji {
+          font-size: 0.95rem;
+        }
+
+        .popover-title {
+          font-size: 0.78rem;
+          font-weight: 800;
+          color: #0f172a;
+          letter-spacing: -0.02em;
+        }
+
+        .popover-tag {
+          font-size: 0.6rem;
+          font-weight: 800;
+          padding: 2px 6px;
+          border-radius: 6px;
+          border: 1px solid currentColor;
+          letter-spacing: -0.01em;
+        }
+      }
+
+      .popover-close-btn {
+        width: 22px;
+        height: 22px;
+        display: grid;
+        place-items: center;
+        border: none;
+        background: #f1f5f9;
+        border-radius: 50%;
+        color: #475569;
+        font-size: 0.65rem;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.15s ease;
+
+        &:hover {
+          background: #e2e8f0;
+          color: #0f172a;
+        }
+
+        &:active {
+          transform: scale(0.92);
+        }
+      }
+    }
+
+    .popover-desc {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 550;
+      line-height: 1.48;
+      color: #334155;
+      word-break: keep-all;
+    }
+
+    .popover-arrow {
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 11px;
+      height: 11px;
+      background: #ffffff;
+      border-right: 1.5px solid var(--card-border);
+      border-bottom: 1.5px solid var(--card-border);
+    }
+  }
+
+  // 하단 스탯 스트립 (초경량 클린 스타일)
+  &__stats {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.8rem;
+    border-radius: 16px;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+
+    .stat-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+
+      .label {
+        font-size: 0.64rem;
+        font-weight: 700;
+        color: #71717a;
+      }
+
+      .val {
+        font-family: $font-num;
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #18181b;
+        font-variant-numeric: tabular-nums;
+
+        &.highlight {
+          color: var(--card-c);
+        }
+
+        &.streak {
+          color: #dc2626;
+        }
+      }
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(0, 0, 0, 0.06);
+    }
+  }
+}
+
+// ── 하단 스와이프 안내 힌트 ──────────────────────────────────
+.deck-swipe-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #a1a1aa;
+  margin-top: 0.15rem;
+
+  .hint-arrow {
+    font-size: 0.75rem;
+    color: #c4c4c8;
+  }
+}
+
+// ── 부드러운 애니메이션 키프레임 ──────────────────────────────
+@keyframes deck-card-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3.5px, 0);
+  }
+}
+
+@keyframes deck-foil-drift {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+@keyframes deck-sweep {
+  0% {
+    transform: translateX(-22%) rotate(-6deg);
+  }
+  100% {
+    transform: translateX(22%) rotate(6deg);
+  }
+}
+
+@keyframes popover-center-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes deck-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// ── 접근성 (모션 감소 환경) ──────────────────────────────────
+@media (prefers-reduced-motion: reduce) {
+  .deck-card.is-active,
+  .char-img,
+  .deck-card__holo-foil,
+  .deck-card__holo-sweep,
+  .sparkle {
+    animation: none !important;
+  }
+}

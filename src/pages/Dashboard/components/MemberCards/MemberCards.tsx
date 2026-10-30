@@ -7,7 +7,6 @@ import { Member } from "../../../../types";
 import { getTitleByRank } from "../../../../utils/getTitleByRank";
 import "./MemberCards.scss";
 
-
 interface MemberCardsProps {
   members: Member[];
 }
@@ -36,13 +35,11 @@ export default function MemberCards({ members }: MemberCardsProps) {
 
       const labels: { text: string; type: "rank" | "special" }[] = [];
 
-      // 랭크 라벨
       labels.push({
         text: `${rankInfo.emoji} ${rankInfo.title}`,
         type: "rank",
       });
 
-      // 스페셜 라벨 부여
       if (topOwners.includes(member.id)) {
         labels.push({ text: "💰 게임 대주주", type: "rank" });
       }
@@ -63,20 +60,8 @@ export default function MemberCards({ members }: MemberCardsProps) {
           data-color={member.color}
           onClick={() => navigate(`/mypage/${member.color}`)}
         >
-          {/* 오른쪽 위 대각선 화살표 */}
           <ArrowUpRight className="member-card__arrow" strokeWidth={2.5} />
-
-          {/* 보드게임 미플(Meeple)처럼 이미지 렌더링 */}
-          {/* <div className="member-card__meeple" data-color={member.color}>
-            <img
-              src={CHARACTER_IMAGES[member.color]}
-              alt={member.name}
-              className="meeple-img"
-            />
-          </div> */}
           <span className="member-card__name">{member.name}</span>
-
-          {/* 여러 개의 라벨을 표시할 수 있는 영역 */}
           <div className="member-card__labels">
             {member.labels.map((label, idx) => (
               <span
