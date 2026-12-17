@@ -8,47 +8,117 @@
   background-image: url('../../../../assets/images/podium-bg.png');
   background-size: cover;
   background-position: center bottom;
-  box-shadow: 
+  box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.04),
     0 8px 24px rgba(0, 0, 0, 0.04);
   border: 1px solid rgba(0, 0, 0, 0.06);
-  min-height: 340px;
+  min-height: 344px;
+}
+
+.podium-card__topbar {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.95rem;
+  right: 0.95rem;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .podium-card__header {
-  position: absolute;
-  top: 1rem;
-  left: 1.1rem;
-  z-index: 10;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0.5rem 1rem;
-  background: rgba(255, 255, 255, 0.7);
+  gap: 6px;
+  padding: 0.42rem 0.82rem;
+  background: rgba(255, 255, 255, 0.76);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.68);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .podium-card__title {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 800;
   color: #334155;
   letter-spacing: -0.01em;
   margin: 0;
+  white-space: nowrap;
 }
 
 .podium-card__sub {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 700;
   color: #64748b;
-  letter-spacing: 0.02em;
-  background: rgba(0, 0, 0, 0.04);
-  padding: 2px 8px;
-  border-radius: 12px;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  background: rgba(15, 23, 42, 0.05);
+  padding: 2px 7px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+// 세그먼트 시즌 필터 (글래스 캡슐)
+.podium-season-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.season-tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    color: #334155;
+  }
+
+  &.is-active {
+    color: #0f172a;
+    font-weight: 800;
+  }
+}
+
+.season-tab__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.08),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+  z-index: 0;
+}
+
+.season-tab__label {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 390px) {
+  .podium-card__sub {
+    display: none;
+  }
 }
 
 .podium-stage {
@@ -57,9 +127,9 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 0; // 간격 없음
-  padding: 5rem 2.5rem 2rem;
-  min-height: 290px;
+  gap: 0;
+  padding: 5.3rem 2.3rem 2rem;
+  min-height: 296px;
 }
 
 .podium-slot {
@@ -71,11 +141,11 @@
   position: relative;
 }
 
-// 1등이 가장 앞(z-index 4), 그 뒤 2등(3), 3등(2), 4등(1) 순으로 겹침 (블록에만 적용)
-.podium-slot:nth-child(1) { top: 0; } // 3등
-.podium-slot:nth-child(2) { top: 18px; } // 1등 (아래로 배치해 원근감 강조)
-.podium-slot:nth-child(3) { top: 0; } // 2등
-.podium-slot:nth-child(4) { top: -12px; } // 4등 (위로 배치해 원근감 강조)
+// 1등이 가장 앞(z-index 4), 그 뒤 2등(3), 3등(2), 4등(1) 순으로 겹침
+.podium-slot:nth-child(1) { top: 0; }
+.podium-slot:nth-child(2) { top: 18px; }
+.podium-slot:nth-child(3) { top: 0; }
+.podium-slot:nth-child(4) { top: -12px; }
 
 .podium-slot:nth-child(1) .podium-block { z-index: 2; }
 .podium-slot:nth-child(2) .podium-block { z-index: 4; }
@@ -92,46 +162,57 @@
   align-items: center;
   margin-bottom: -20px;
   position: relative;
-  left: 3px; // 3D 시상대 윗면(우측 쏠림)에 맞춰 시각적 중앙 보정
-  z-index: 20; // 캐릭터는 무조건 시상대보다 앞으로 (애니메이션 transform 대비)
+  left: 3px;
+  z-index: 20;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .podium-char__img-wrap {
-  width: 50px;
-  height: 50px;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: gentle-float 3.6s ease-in-out infinite;
+    animation-delay: var(--float-delay, 0s);
+  }
+}
+
+.podium-char--first .podium-char__img-wrap {
+  width: 56px;
+  height: 56px;
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
 }
 
 .podium-char__img {
   width: 100%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
-}
-
-// 2등이 1등 자리에 있을 때 기뻐하는 애니메이션용
-.podium-char--celebrate .podium-char__img {
-  animation: char-bounce 0.4s ease-in-out infinite alternate;
-}
-
-@keyframes char-bounce {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(-6px); }
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.14));
 }
 
 .podium-char__info {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 6px; // 여백 살짝 늘림
+  margin-top: 6px;
 }
 
 .podium-char__name {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #555;
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #334155;
   white-space: nowrap;
 }
 
@@ -139,11 +220,12 @@
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
-  padding: 2px 7px 2px 6px;
+  padding: 2px 8px 2px 6px;
   border-radius: 12px;
   color: #fff;
-  margin-bottom: 6px; // 이미지와의 여백 늘림
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  margin-bottom: 6px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.3s ease;
 
   .rate-label {
     font-size: 0.48rem;
@@ -156,6 +238,7 @@
     font-size: 0.68rem;
     font-weight: 900;
     letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }
 
   &[data-color="red"] { background: $color-red; }
@@ -166,13 +249,13 @@
 
 $depth: 14px;
 
-// 📦 3D 네모 박스 시상대 (아이소메트릭)
+// 3D 아이소메트릭 박스 시상대
 .podium-block {
   width: 100%;
   position: relative;
   margin-top: $depth;
   z-index: 1;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.18));
 }
 
 .podium-block__front {
@@ -182,22 +265,25 @@ $depth: 14px;
   align-items: center;
   justify-content: center;
   position: relative;
-  background: #e2e6eb; // 플랫한 석재 느낌
+  background: #e2e6eb;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-bottom: none;
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.02);
 }
 
-// 각 순위별 테마 컬러 띠
-.podium-block[data-color="red"] .podium-block__front::before { background: rgba($color-red, 0.6); }
-.podium-block[data-color="blue"] .podium-block__front::before { background: rgba($color-blue, 0.6); }
-.podium-block[data-color="green"] .podium-block__front::before { background: rgba($color-green, 0.6); }
-.podium-block[data-color="yellow"] .podium-block__front::before { background: rgba(#d4a017, 0.6); }
+.podium-block[data-color="red"] .podium-block__front::before { background: rgba($color-red, 0.65); }
+.podium-block[data-color="blue"] .podium-block__front::before { background: rgba($color-blue, 0.65); }
+.podium-block[data-color="green"] .podium-block__front::before { background: rgba($color-green, 0.65); }
+.podium-block[data-color="yellow"] .podium-block__front::before { background: rgba(#d4a017, 0.65); }
 
 .podium-block__front::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0; height: 4px;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  transition: background-color 0.35s ease;
 }
 
 .podium-block__rank {
@@ -216,28 +302,26 @@ $depth: 14px;
   color: rgba(215, 160, 0, 0.25);
 }
 
-// 윗면 (마름모)
 .podium-block__top {
   position: absolute;
   top: -$depth;
   left: 0;
   width: 100%;
   height: $depth;
-  background: #f4f6f9; // 밝은 윗면
+  background: #f4f6f9;
   transform: skewX(-45deg);
   transform-origin: bottom left;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-bottom: none;
 }
 
-// 옆면 (마름모)
 .podium-block__side {
   position: absolute;
-  top: 0; // 밑면 정렬 맞춤
+  top: 0;
   right: -$depth;
   width: $depth;
   height: 100%;
-  background: #cfd4da; // 어두운 옆면
+  background: #cfd4da;
   transform: skewY(-45deg);
   transform-origin: top left;
   border: 1px solid rgba(0, 0, 0, 0.08);

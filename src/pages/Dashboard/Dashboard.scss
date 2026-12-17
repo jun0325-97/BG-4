@@ -9,7 +9,7 @@
   padding-bottom: calc(2rem + env(safe-area-inset-bottom));
 }
 
-// 히어로 섹션 — 트랙이 상단에 풀 영역으로
+// 히어로 섹션 — 시상대가 상단 풀 영역으로
 .race-section--hero {
   padding: 1rem 1rem 0;
 
@@ -18,17 +18,22 @@
   }
 }
 
+// 왕좌의 변천사 범프 차트 섹션
+.history-section {
+  padding: 0 1rem;
+}
+
 // 통계 슬라이더
 .stats-section {
   padding: 0;
 }
 
-// 최근 모임 / 멤버 섹션 공통
+// 멤버 섹션
 .member-section {
   padding: 0 1rem;
 }
 
-// RecentGatherings는 자체 내부에서 padding 처리하므로 래퍼만
-section:not(.race-section--hero):not(.stats-section):not(.member-section) {
+// 기타 섹션 기본 패딩
+section:not(.race-section--hero):not(.stats-section):not(.member-section):not(.history-section) {
   padding: 0 1rem;
 }

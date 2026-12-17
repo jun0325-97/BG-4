@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useStore } from "../../../../store/useStore";
 import { Member } from "../../../../types";
 import { getTitleByRank } from "../../../../utils/getTitleByRank";
+import { sortRankedMembers } from "../../../../utils/calculateWinRates";
 import "./MemberCards.scss";
 
 interface MemberCardsProps {
@@ -27,9 +28,8 @@ export default function MemberCards({ members }: MemberCardsProps) {
     ? Object.entries(gameCounts).filter(([_, count]) => count === maxGames).map(([id]) => id)
     : [];
 
-  // 승률 기준 내림차순 정렬 → rank 및 여러 라벨 부여
-  const ranked = [...members]
-    .sort((a, b) => b.winRate - a.winRate)
+  // 승률 및 동점 타이브레이커 기준 내림차순 정렬 → 시상대와 100% 동일한 순위 보장
+  const ranked = sortRankedMembers(members)
     .map((member, index) => {
       const rankInfo = getTitleByRank(index + 1);
 

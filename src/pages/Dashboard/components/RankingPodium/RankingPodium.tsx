@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, useAnimation } from "framer-motion";
-import confetti from "canvas-confetti";
+import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { Member } from "../../../../types";
+import {
+  RECENT_GATHERING_COUNT,
+  SeasonFilter,
+  sortRankedMembers,
+} from "../../../../utils/calculateWinRates";
 import "./RankingPodium.scss";
 
 import imgRed from "../../../../assets/images/img-red-2.png";
@@ -21,195 +25,226 @@ const CHARACTER_IMAGES: Record<string, string> = {
 const PODIUM_HEIGHTS = [140, 110, 85, 65];
 // 시상대 렌더링 순서: 3등, 1등, 2등, 4등 (왼쪽부터)
 const DISPLAY_ORDER = [2, 0, 1, 3];
+// 4등 -> 3등 -> 2등 -> 1등 순으로 은은하게 솟아오르는 딜레이
+const STAGGER_BY_RANK_IDX = [0.14, 0.1, 0.06, 0.02];
 
-interface RankingPodiumProps {
-  members: Member[];
+interface AnimatedRateProps {
+  value: number;
+  reducedMotion: boolean;
 }
 
-export default function RankingPodium({ members }: RankingPodiumProps) {
-  const navigate = useNavigate();
-  const [confettiFired, setConfettiFired] = useState(false);
-  const [is2ndCelebrating, setIs2ndCelebrating] = useState(false);
-  
-  const sorted = [...members].sort((a, b) => b.winRate - a.winRate);
-
-  const ctrl1 = useAnimation();
-  const ctrl2 = useAnimation();
-  const ctrl3 = useAnimation();
-  const ctrl4 = useAnimation();
-  const controls = { 1: ctrl1, 2: ctrl2, 3: ctrl3, 4: ctrl4 };
+function AnimatedRate({ value, reducedMotion }: AnimatedRateProps) {
+  const [displayValue, setDisplayValue] = useState(value);
+  const prevRef = useRef(value);
 
   useEffect(() => {
-    let isMounted = true;
-    const runSequence = async () => {
-      await new Promise(r => setTimeout(r, 200));
-      if (!isMounted) return;
+    if (reducedMotion || prevRef.current === value) {
+      setDisplayValue(value);
+      prevRef.current = value;
+      return;
+    }
 
-      // 공통 통통 튀며 걸어오는 애니메이션
-      const walkAnim = (targetX: number, targetY: number) => ({
-        x: targetX,
-        y: [0, -30, 0, -30, targetY],
-        rotate: [0, 15, -15, 15, 0],
-        opacity: 1,
-        transition: {
-          x: { type: "spring", stiffness: 120, damping: 15 } as any,
-          y: { duration: 0.6, times: [0, 0.25, 0.5, 0.75, 1] },
-          rotate: { duration: 0.6, times: [0, 0.25, 0.5, 0.75, 1] }
-        }
-      });
+    const from = prevRef.current;
+    const to = value;
+    const duration = 360;
+    const start = performance.now();
+    let rafId = 0;
 
-      // 4등 등장
-      if (sorted[3]) {
-        controls[4].start(walkAnim(0, 0));
-        await new Promise(r => setTimeout(r, 300));
-      }
-      
-      // 3등 등장
-      if (sorted[2]) {
-        controls[3].start(walkAnim(0, 0));
-        await new Promise(r => setTimeout(r, 300));
-      }
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayValue(Math.round(from + (to - from) * eased));
 
-      // 2등 등장 -> 1등 자리로 (X는 좀 더 우측으로, Y는 높이차 고려해 좀 더 아래로)
-      if (sorted[1]) {
-        controls[2].start(walkAnim(-62, -4));
-        await new Promise(r => setTimeout(r, 650)); 
-        if (isMounted) setIs2ndCelebrating(true); 
-        await new Promise(r => setTimeout(r, 1400));
-      }
-
-      // 1등 맹렬히 돌진하며 2등 걷어차기
-      if (sorted[0]) {
-        if (isMounted) setIs2ndCelebrating(false);
-        
-        // 1등 돌진
-        controls[1].start({ 
-          x: 0, 
-          y: [0, -10, 0],
-          rotate: [25, 25, 0], 
-          opacity: 1, 
-          transition: { 
-            x: { type: "spring", stiffness: 600, damping: 25 } as any,
-            y: { duration: 0.3 },
-            rotate: { duration: 0.3 }
-          } 
-        });
-        
-        // 충돌 순간 (약 120ms 후) 2등 차여서 날아감
-        setTimeout(() => {
-          if (sorted[1] && isMounted) {
-            controls[2].start({
-              x: 0,
-              y: [-30, -160, 0], // 더 높이 날아감
-              rotate: [0, 720], // 2바퀴 팽글팽글
-              transition: {
-                x: { type: "spring", stiffness: 100, damping: 15 } as any,
-                y: { duration: 0.75, times: [0, 0.4, 1], ease: ["easeOut", "easeIn"] }, // 시간 연장
-                rotate: { duration: 0.75, ease: "linear" }
-              }
-            });
-          }
-        }, 120);
-        
-        await new Promise(r => setTimeout(r, 750)); // 애니메이션 길어진 만큼 대기 시간도 연장
-        if (!isMounted) return;
-        
-        if (!confettiFired) {
-          setConfettiFired(true);
-          confetti({
-            particleCount: 150,
-            spread: 80,
-            origin: { x: 0.5, y: 0.45 },
-            colors: ["#ffd700", "#ff6b6b", "#4ecdc4", "#ffeaa7", "#c7b8ea", "#a8e6cf"],
-          });
-        }
-
-        // 둥실둥실 디폴트 아이들(Idle) 인터랙션 시작
-        [1, 2, 3, 4].forEach((rank) => {
-          controls[rank as 1|2|3|4].start({
-            y: [0, -5, 0],
-            rotate: [0, 2, -2, 0],
-            transition: {
-              duration: 2.5 + Math.random() * 0.5, // 각자 약간씩 다르게
-              ease: "easeInOut",
-              repeat: Infinity,
-              delay: Math.random() * 0.5
-            }
-          });
-        });
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        prevRef.current = to;
       }
     };
 
-    runSequence();
-    return () => { isMounted = false; };
-  }, []);
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [value, reducedMotion]);
+
+  return <span className="rate-value">{displayValue}%</span>;
+}
+
+interface RankingPodiumProps {
+  members: Member[];
+  season?: SeasonFilter;
+  onSeasonChange?: (next: SeasonFilter) => void;
+  seasonYearLabel?: string;
+  filteredCount?: number;
+}
+
+export default function RankingPodium({
+  members,
+  season = "all",
+  onSeasonChange,
+  seasonYearLabel = "올해",
+  filteredCount,
+}: RankingPodiumProps) {
+  const navigate = useNavigate();
+  const shouldReduceMotion = !!useReducedMotion();
+
+  const sorted = sortRankedMembers(members);
+
+  const seasonOptions: { key: SeasonFilter; label: string }[] = [
+    { key: "all", label: "전체" },
+    { key: "year", label: seasonYearLabel },
+    { key: "recent", label: "최근 폼" },
+  ];
+
+  const captionText =
+    season === "recent"
+      ? `최근 ${filteredCount ?? RECENT_GATHERING_COUNT}모임 승률`
+      : season === "year"
+      ? `${seasonYearLabel} 시즌 승률`
+      : "누적 승률 기준";
 
   return (
     <div className="podium-card">
-      <div className="podium-card__header">
-        <span className="podium-card__title">🏆 크루 랭킹</span>
-        <span className="podium-card__sub">승률 기준</span>
+      <div className="podium-card__topbar">
+        <div className="podium-card__header">
+          <span className="podium-card__title">🏆 크루 랭킹</span>
+          <span className="podium-card__sub">{captionText}</span>
+        </div>
+
+        {onSeasonChange && (
+          <div className="podium-season-tabs" role="tablist" aria-label="랭킹 시즌 필터">
+            {seasonOptions.map((opt) => {
+              const isActive = season === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`season-tab ${isActive ? "is-active" : ""}`}
+                  onClick={() => onSeasonChange(opt.key)}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="podium-season-active-pill"
+                      className="season-tab__pill"
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 380, damping: 32 }
+                      }
+                    />
+                  )}
+                  <span className="season-tab__label">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      <div className="podium-stage">
-        {DISPLAY_ORDER.map((rankIdx) => {
-          const player = sorted[rankIdx];
-          if (!player) return null;
+      <LayoutGroup id="ranking-podium-stage">
+        <div className="podium-stage">
+          {DISPLAY_ORDER.map((rankIdx) => {
+            const player = sorted[rankIdx];
+            if (!player) return null;
 
-          const rank = rankIdx + 1;
-          const height = PODIUM_HEIGHTS[rankIdx];
-          const isFirst = rank === 1;
-          const isSecond = rank === 2;
+            const rank = rankIdx + 1;
+            const height = PODIUM_HEIGHTS[rankIdx];
+            const isFirst = rank === 1;
+            const delay = STAGGER_BY_RANK_IDX[rankIdx] ?? 0;
 
-          return (
-            <div
-              key={player.id}
-              className={`podium-slot${isFirst ? " podium-slot--first" : ""}`}
-            >
-              <motion.div
-                className={`podium-char${isSecond && is2ndCelebrating ? " podium-char--celebrate" : ""}`}
-                initial={{ x: -400, y: 0, opacity: 0 }}
-                animate={controls[rank as 1|2|3|4]}
-                onClick={() => navigate(`/mypage/${player.color}`)}
-                style={{ cursor: "pointer" }}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {/* 퍼센티지: 머리 위로 뱃지 원복 (게이지는 수치가 낮을 때 비어보이므로 직관적인 타이포그라피 뱃지 유지) */}
-                <div className="podium-char__rate" data-color={player.color}>
-                  <span className="rate-label">WIN</span>
-                  <span className="rate-value">{player.winRate}%</span>
-                </div>
-                
-                <div className="podium-char__img-wrap">
-                  <img
-                    src={CHARACTER_IMAGES[player.color]}
-                    alt={player.name}
-                    className="podium-char__img"
-                  />
-                </div>
-
-                {/* 닉네임: 발 아래에 유지 */}
-                <div className="podium-char__info">
-                  <span className="podium-char__name">{player.name}</span>
-                </div>
-              </motion.div>
-
+            return (
               <div
-                className="podium-block"
-                data-color={player.color}
-                style={{ height }}
+                key={`slot-${rank}`}
+                className={`podium-slot${isFirst ? " podium-slot--first" : ""}`}
               >
-                <div className="podium-block__front">
-                  <span className="podium-block__rank">{rank}</span>
-                </div>
-                <div className="podium-block__side" />
-                <div className="podium-block__top" />
+                <motion.div
+                  key={player.id}
+                  layout={shouldReduceMotion ? false : "position"}
+                  layoutId={shouldReduceMotion ? undefined : `podium-char-${player.id}`}
+                  className={`podium-char${isFirst ? " podium-char--first" : ""}`}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : {
+                          layout: {
+                            type: "spring",
+                            stiffness: 230,
+                            damping: 27,
+                            mass: 0.9,
+                          },
+                          opacity: { duration: 0.35, delay, ease: "easeOut" },
+                          y: {
+                            type: "spring",
+                            stiffness: 240,
+                            damping: 24,
+                            delay,
+                          },
+                        }
+                  }
+                  onClick={() => navigate(`/mypage/${player.color}`)}
+                  style={{ cursor: "pointer" }}
+                  whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                >
+                  <div className="podium-char__rate" data-color={player.color}>
+                    <span className="rate-label">WIN</span>
+                    <AnimatedRate
+                      value={player.winRate}
+                      reducedMotion={shouldReduceMotion}
+                    />
+                  </div>
+
+                  <div
+                    className="podium-char__img-wrap"
+                    style={{ ["--float-delay" as string]: `${rankIdx * 0.35}s` }}
+                  >
+                    <img
+                      src={CHARACTER_IMAGES[player.color]}
+                      alt={player.name}
+                      className="podium-char__img"
+                      draggable={false}
+                    />
+                  </div>
+
+                  <div className="podium-char__info">
+                    <span className="podium-char__name">{player.name}</span>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  className="podium-block"
+                  data-color={player.color}
+                  style={{ height, transformOrigin: "bottom" }}
+                  initial={shouldReduceMotion ? false : { scaleY: 0.72, opacity: 0 }}
+                  animate={{ scaleY: 1, opacity: 1 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : {
+                          scaleY: {
+                            type: "spring",
+                            stiffness: 210,
+                            damping: 26,
+                            delay,
+                          },
+                          opacity: { duration: 0.28, delay, ease: "easeOut" },
+                        }
+                  }
+                >
+                  <div className="podium-block__front">
+                    <span className="podium-block__rank">{rank}</span>
+                  </div>
+                  <div className="podium-block__side" />
+                  <div className="podium-block__top" />
+                </motion.div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      </LayoutGroup>
     </div>
   );
 }

@@ -1,0 +1,325 @@
+@use "../../../../styles/variables" as *;
+
+.rank-history-card {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 1.15rem 1.1rem 1.05rem;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.02),
+    0 12px 28px rgba(0, 0, 0, 0.035);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rank-history-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rh-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rh-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #1e293b;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.rh-season-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.rh-metric-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 2.5px;
+  border-radius: 999px;
+}
+
+.rh-metric-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #64748b;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &.is-active {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 800;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+}
+
+// 멤버 스포트라이트 필터 칩
+.rh-member-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rh-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: #f8fafc;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &.is-dimmed {
+    opacity: 0.42;
+  }
+
+  &.is-focused {
+    background: #ffffff;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+
+    &[data-color="red"] { border-color: rgba($color-red, 0.55); color: $color-red; }
+    &[data-color="blue"] { border-color: rgba($color-blue, 0.55); color: $color-blue; }
+    &[data-color="green"] { border-color: rgba($color-green, 0.55); color: $color-green; }
+    &[data-color="yellow"] { border-color: rgba(#d4a017, 0.6); color: #b88407; }
+  }
+}
+
+.rh-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rh-chart-wrap {
+  width: 100%;
+  margin: 0 -2px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  // Recharts 기본 포커스 아웃라인 제거
+  svg:focus,
+  g:focus {
+    outline: none;
+  }
+}
+
+.rh-single-notice {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 0.85rem 0.95rem;
+  border: 1px dashed rgba(148, 163, 184, 0.4);
+
+  p {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: #475569;
+
+    strong {
+      color: #0f172a;
+      font-weight: 800;
+    }
+  }
+}
+
+// 선택된 모임 회차 상세 스냅샷 패널
+.rh-snapshot-panel {
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 0.78rem 0.85rem;
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rh-snapshot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rh-snapshot-date {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.rh-emoji {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.rh-date-text {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.rh-games-pill {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #64748b;
+  background: rgba(15, 23, 42, 0.06);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.rh-archive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.rh-snapshot-ranks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rh-snap-item {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &.is-highlighted {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+    &[data-color="red"] { border-color: rgba($color-red, 0.55); }
+    &[data-color="blue"] { border-color: rgba($color-blue, 0.55); }
+    &[data-color="green"] { border-color: rgba($color-green, 0.55); }
+    &[data-color="yellow"] { border-color: rgba(#d4a017, 0.6); }
+  }
+}
+
+.rh-snap-rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.rh-snap-rank {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.rh-snap-delta {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 6px;
+  line-height: 1.2;
+
+  &.is-up {
+    color: #059669;
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  &.is-down {
+    color: #e11d48;
+    background: rgba(244, 63, 94, 0.12);
+  }
+}
+
+.rh-snap-member-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.rh-snap-name {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rh-snap-rate {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.rh-snapshot-memo {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #475569;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-top: 2px;
+}
