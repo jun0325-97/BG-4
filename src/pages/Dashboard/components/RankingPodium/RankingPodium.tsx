@@ -92,15 +92,15 @@ export default function RankingPodium({
   const seasonOptions: { key: SeasonFilter; label: string }[] = [
     { key: "all", label: "전체" },
     { key: "year", label: seasonYearLabel },
-    { key: "recent", label: "최근 폼" },
+    { key: "recent", label: "최근 3회" },
   ];
 
   const captionText =
     season === "recent"
-      ? `최근 ${filteredCount ?? RECENT_GATHERING_COUNT}모임 승률`
+      ? `최근 ${filteredCount ?? RECENT_GATHERING_COUNT}회 기준`
       : season === "year"
-      ? `${seasonYearLabel} 시즌 승률`
-      : "누적 승률 기준";
+      ? `${seasonYearLabel} 기준`
+      : "누적 기준";
 
   return (
     <div className="podium-card">

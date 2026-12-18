@@ -270,6 +270,10 @@
   font-size: 0.64rem;
   font-weight: 800;
   color: #64748b;
+
+  &.is-first {
+    color: #0f172a;
+  }
 }
 
 .rh-snap-delta {

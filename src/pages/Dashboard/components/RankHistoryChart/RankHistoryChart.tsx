@@ -87,12 +87,12 @@ export default function RankHistoryChart({
 
   const seasonBadgeText =
     season === "recent"
-      ? `최근 ${Math.min(records.length, RECENT_GATHERING_COUNT)}모임 폼`
+      ? `최근 ${Math.min(records.length, RECENT_GATHERING_COUNT)}회`
       : season === "year"
-      ? `${seasonYearLabel} 시즌`
+      ? `${seasonYearLabel}`
       : fullHistory.length > MAX_VISIBLE_POINTS
-      ? `최근 ${MAX_VISIBLE_POINTS}회 추이`
-      : `누적 ${fullHistory.length}회`;
+      ? `최근 ${MAX_VISIBLE_POINTS}회`
+      : `총 ${fullHistory.length}회`;
 
   const toggleMemberFocus = (color: MemberColor) => {
     setFocusedColor((prev) => (prev === color ? null : color));
@@ -143,7 +143,7 @@ export default function RankHistoryChart({
       {/* 1. 상단 헤더 & 순위/승률 전환 토글 */}
       <div className="rank-history-card__header">
         <div className="rh-title-group">
-          <h2 className="rh-title">왕좌의 변천사</h2>
+          <h2 className="rh-title">랭킹 추이</h2>
           <span className="rh-season-badge">{seasonBadgeText}</span>
         </div>
 
@@ -204,7 +204,7 @@ export default function RankHistoryChart({
           <ResponsiveContainer width="100%" height={196}>
             <LineChart
               data={visibleHistory}
-              margin={{ top: 14, right: 16, left: -14, bottom: 8 }}
+              margin={{ top: 14, right: 2, left: 10, bottom: 8 }}
               onClick={(state: any) => {
                 if (
                   state &&
@@ -236,27 +236,31 @@ export default function RankHistoryChart({
                 tickLine={false}
                 interval={0}
                 tick={renderCustomXTick}
-                padding={{ left: 16, right: 16 }}
+                padding={{ left: 18, right: 18 }}
               />
 
               {metric === "rank" ? (
                 <YAxis
+                  orientation="right"
                   reversed
                   domain={[1, Math.max(4, members.length)]}
                   ticks={[1, 2, 3, 4]}
                   axisLine={false}
                   tickLine={false}
-                  width={46}
-                  tickFormatter={(val) => (val === 1 ? "👑 1위" : `${val}위`)}
+                  tickMargin={6}
+                  width={34}
+                  tickFormatter={(val) => `${val}위`}
                   tick={{ fill: "#64748b", fontSize: 11, fontWeight: 700 }}
                 />
               ) : (
                 <YAxis
+                  orientation="right"
                   domain={[0, 100]}
                   ticks={[0, 25, 50, 75, 100]}
                   axisLine={false}
                   tickLine={false}
-                  width={46}
+                  tickMargin={6}
+                  width={38}
                   tickFormatter={(val) => `${val}%`}
                   tick={{ fill: "#64748b", fontSize: 10, fontWeight: 700 }}
                 />
@@ -334,9 +338,7 @@ export default function RankHistoryChart({
         </div>
       ) : (
         <div className="rh-single-notice">
-          <p>
-            현재 선택한 구간에 <strong>1회</strong>의 모임이 기록되어 있어요. 다음 모임이 추가되면 순위 역전 그래프가 이어집니다!
-          </p>
+          <p>모임 기록이 2회 이상 쌓이면 추이 그래프가 표시됩니다.</p>
         </div>
       )}
 
@@ -347,7 +349,7 @@ export default function RankHistoryChart({
             <div className="rh-snapshot-date">
               <span className="rh-emoji">{activePoint.emoji}</span>
               <span className="rh-date-text">
-                {formatKoreanFullDate(activePoint.date)} 모임
+                {formatKoreanFullDate(activePoint.date)}
               </span>
               <span className="rh-games-pill">{activePoint.gamesCount}게임</span>
             </div>
@@ -357,7 +359,7 @@ export default function RankHistoryChart({
               className="rh-archive-link"
               onClick={() => navigate(`/archive?id=${activePoint.recordId}`)}
             >
-              <span>그날 기록</span>
+              <span>기록 보기</span>
               <ArrowUpRight size={14} strokeWidth={2.4} />
             </button>
           </div>
@@ -376,8 +378,12 @@ export default function RankHistoryChart({
                   onClick={() => toggleMemberFocus(snap.color)}
                 >
                   <div className="rh-snap-rank-row">
-                    <span className="rh-snap-rank">
-                      {snap.rank === 1 ? "👑 1위" : `${snap.rank}위`}
+                    <span
+                      className={`rh-snap-rank ${
+                        snap.rank === 1 ? "is-first" : ""
+                      }`}
+                    >
+                      {snap.rank}위
                     </span>
                     {snap.prevRank !== null && snap.rankDelta !== 0 && (
                       <span
