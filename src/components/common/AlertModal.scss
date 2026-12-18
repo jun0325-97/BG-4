@@ -2,23 +2,25 @@
 
 .alert-modal-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 0, 0, 0.4);
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1.25rem;
   z-index: 9999;
-  animation: fadeIn 0.2s ease-out forwards;
+  animation: fadeIn 0.18s ease-out forwards;
 }
 
 @keyframes fadeIn {
   from { opacity: 0; }
-  to { opacity: 1; }
+  to   { opacity: 1; }
 }
 
 @keyframes popUp {
-  0% { transform: scale(0.8) translateY(20px); opacity: 0; }
-  50% { transform: scale(1.05) translateY(-5px); }
+  0%   { transform: scale(0.94) translateY(10px); opacity: 0; }
   100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
@@ -26,33 +28,36 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background-color: #fff;
-  @include retro-border;
-  border-width: 2.5px;
-  padding: 16px 24px;
-  border-radius: 16px;
-  @include retro-shadow;
-  animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  background-color: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  padding: 16px 20px;
+  border-radius: 24px;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+  animation: popUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   position: relative;
   min-width: 280px;
-  max-width: 90%;
+  max-width: 380px;
 
-  &.success {
-    border-color: #2b8a3e;
-    .alert-icon-wrapper { color: #40c057; }
+  &.success .alert-icon-wrapper {
+    background: $tint-green-bg;
+    color: $color-green;
   }
 
-  &.error {
-    border-color: #c92a2a;
-    .alert-icon-wrapper { color: #fa5252; }
+  &.error .alert-icon-wrapper {
+    background: $tint-red-bg;
+    color: $color-red;
   }
 
-  &.info {
-    border-color: #1864ab;
-    .alert-icon-wrapper { color: #339af0; }
+  &.info .alert-icon-wrapper {
+    background: $tint-blue-bg;
+    color: $color-blue;
   }
 
   .alert-icon-wrapper {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -60,103 +65,116 @@
 
   .alert-message {
     flex: 1;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: $color-text-main;
-    line-height: 1.4;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: $color-ink;
+    line-height: 1.45;
     word-break: keep-all;
   }
 
   .alert-close-btn {
-    background: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: $color-surface-subtle;
     border: none;
-    color: #adb5bd;
+    color: $color-text-sub;
     cursor: pointer;
-    padding: 4px;
     display: flex;
     align-items: center;
-    transition: color 0.2s;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
 
     &:hover {
-      color: $color-text-main;
+      background: $color-ink;
+      color: #ffffff;
     }
   }
 }
 
-// ─── 확인/취소 컨펌 모달 ─────────────────────────
 .confirm-modal-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1.25rem;
   z-index: 10000;
-  animation: fadeIn 0.2s ease-out forwards;
+  animation: fadeIn 0.18s ease-out forwards;
 }
 
 .confirm-modal-content {
-  background-color: #fff;
-  border-radius: 18px;
-  padding: 28px 24px 20px;
-  min-width: 300px;
-  max-width: 88%;
+  background-color: #ffffff;
+  border-radius: 26px;
+  padding: 26px 22px 20px;
+  width: 100%;
+  max-width: 340px;
   text-align: center;
-  animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  @include retro-border;
-  border-width: 2.5px;
-  border-color: #e9a23b;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 24px 52px rgba(15, 23, 42, 0.16);
+  animation: popUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 
   .confirm-icon-wrapper {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: $tint-yellow-bg;
+    color: $color-yellow;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 12px;
-    color: #f59f00;
+    margin: 0 auto 14px;
   }
 
   .confirm-message {
-    font-size: 1rem;
-    font-weight: 700;
-    color: $color-text-main;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: $color-ink;
     line-height: 1.5;
     word-break: keep-all;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
 
   .confirm-actions {
     display: flex;
-    gap: 10px;
+    gap: 8px;
 
     .confirm-cancel-btn,
     .confirm-ok-btn {
       flex: 1;
-      padding: 10px 0;
-      border-radius: 10px;
-      font-size: 0.95rem;
+      height: 44px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
-      border: 2px solid transparent;
-      transition: all 0.2s;
+      border: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+
+      &:active {
+        transform: scale(0.97);
+      }
     }
 
     .confirm-cancel-btn {
-      background-color: #f1f3f5;
+      background-color: $color-surface-subtle;
       color: $color-text-sub;
-      border-color: $color-border;
 
       &:hover {
-        background-color: #e9ecef;
+        background-color: #eceef2;
+        color: $color-ink;
       }
     }
 
     .confirm-ok-btn {
-      background-color: #c92a2a;
-      color: #fff;
-      border-color: #c92a2a;
+      background-color: $color-ink;
+      color: #ffffff;
 
       &:hover {
-        background-color: #a61e1e;
+        opacity: 0.9;
       }
     }
   }

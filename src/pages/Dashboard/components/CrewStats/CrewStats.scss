@@ -1,182 +1,85 @@
 // src/pages/Dashboard/components/CrewStats/CrewStats.scss
 
-@use "sass:color";
 @use "../../../../styles/variables" as *;
 
-// ── 섹션 래퍼 ────────────────────────────────────────────────
-.crew-highlight {
-  margin: 0 -1rem;
-
-  .crew-highlight__swiper {
-    padding: 0.25rem 0 0.25rem !important;
-  }
-
-  .swiper-pagination {
-    display: none !important;
-  }
-
-  .swiper-slide {
-    width: calc(100% - 2rem) !important;
-    transition: transform 0.35s ease, opacity 0.35s ease;
-    opacity: 0.5;
-    transform: scale(0.92);
-  }
-
-  .swiper-slide-active {
-    opacity: 1;
-    transform: scale(1);
-  }
+// ── 1행 3열 고정 소프트 벤토 스탯 그리드 (레퍼런스 Image 3 하단 3열 타일) ──
+.crew-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
 }
 
-// ── 하이라이트 카드 ──────────────────────────────────────────
 .hl-card {
-  border-radius: 20px;
-  height: 126px;
+  border-radius: 22px;
+  min-height: 104px;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 1rem 1.1rem 1rem;
+  padding: 0.88rem 0.85rem 0.85rem;
   position: relative;
   overflow: hidden;
-  cursor: grab;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.02),
+    0 8px 20px rgba(15, 23, 42, 0.03);
+  box-sizing: border-box;
 
-  &:active { cursor: grabbing; }
-
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
-
-  // 배경 워터마크 이모지
-  &__watermark {
-    position: absolute;
-    bottom: -12px;
-    right: -28px;
-    font-size: 6rem;
-    line-height: 1;
-    opacity: 0.1;
-    pointer-events: none;
-    user-select: none;
-    transition: opacity 0.35s;
+  &__icon-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: $color-ink;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    flex-shrink: 0;
   }
 
-  .swiper-slide-active &__watermark {
-    opacity: 0.14;
-  }
-
-  // 텍스트 블록
   &__body {
     display: flex;
     flex-direction: column;
-    gap: 0.12rem;
-    z-index: 1;
-    max-width: calc(100% - 48px);
-  }
-
-  &__label {
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: rgba(0, 0, 0, 0.3);
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 0.45rem;
   }
 
   &__value {
-    font-size: 1.65rem;
-    font-weight: 800;
-    line-height: 1.15;
-    color: #111;
+    font-size: clamp(0.98rem, 3.6vw, 1.22rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: $color-ink;
     margin: 0;
-    word-break: keep-all;
-    letter-spacing: -0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
   }
 
-  &__sub {
-    font-size: 0.68rem;
+  &__label {
+    font-size: 0.7rem;
     font-weight: 500;
-    color: rgba(0, 0, 0, 0.28);
-    margin-top: 0.05rem;
+    color: $color-text-sub;
+    white-space: nowrap;
   }
 }
 
-// ── 테마별 카드 ──────────────────────────────────────────────
-
-// 🔥 총 만남 — 따뜻한 코랄/레드
 .hl-card--red {
-  background: linear-gradient(135deg,
-    rgba($color-red, 0.14) 0%,
-    rgba($color-red, 0.04) 60%,
-    rgba(255, 255, 255, 0.6) 100%);
-  border-color: rgba($color-red, 0.18);
-
-  .hl-card__label { color: rgba(color.scale($color-red, $lightness: -30%), 0.5); }
-  .hl-card__value { color: color.scale($color-red, $lightness: -18%); }
-  .hl-card__sub   { color: rgba(color.scale($color-red, $lightness: -30%), 0.4); }
+  background: linear-gradient(145deg, #ffece5 0%, #fff8f6 100%);
+  .hl-card__icon-circle { color: $tint-red-text; }
 }
 
-// 🎲 총 게임 — 블루
 .hl-card--blue {
-  background: linear-gradient(135deg,
-    rgba($color-blue, 0.13) 0%,
-    rgba($color-blue, 0.04) 60%,
-    rgba(255, 255, 255, 0.6) 100%);
-  border-color: rgba($color-blue, 0.18);
-
-  .hl-card__label { color: rgba(color.scale($color-blue, $lightness: -30%), 0.5); }
-  .hl-card__value { color: color.scale($color-blue, $lightness: -10%); }
-  .hl-card__sub   { color: rgba(color.scale($color-blue, $lightness: -30%), 0.4); }
+  background: linear-gradient(145deg, #e8f2ff 0%, #f7faff 100%);
+  .hl-card__icon-circle { color: $tint-blue-text; }
 }
 
-// ⏳ 플레이 타임 — 퍼플
 .hl-card--purple {
-  background: linear-gradient(135deg,
-    rgba(120, 80, 200, 0.13) 0%,
-    rgba(120, 80, 200, 0.04) 60%,
-    rgba(255, 255, 255, 0.6) 100%);
-  border-color: rgba(120, 80, 200, 0.18);
-
-  .hl-card__label { color: rgba(80, 40, 160, 0.45); }
-  .hl-card__value { color: #5a2dbd; }
-  .hl-card__sub   { color: rgba(80, 40, 160, 0.35); }
-}
-
-// 🌿 그린
-.hl-card--green {
-  background: linear-gradient(135deg,
-    rgba($color-green, 0.13) 0%,
-    rgba($color-green, 0.04) 60%,
-    rgba(255, 255, 255, 0.6) 100%);
-  border-color: rgba($color-green, 0.18);
-
-  .hl-card__label { color: rgba(color.scale($color-green, $lightness: -30%), 0.5); }
-  .hl-card__value { color: color.scale($color-green, $lightness: -8%); }
-  .hl-card__sub   { color: rgba(color.scale($color-green, $lightness: -30%), 0.4); }
-}
-
-// 🏆 MVP 골드
-.hl-card--gold {
-  background: linear-gradient(135deg,
-    rgba(255, 200, 20, 0.22) 0%,
-    rgba(255, 160, 0, 0.08) 60%,
-    rgba(255, 255, 255, 0.5) 100%);
-  border-color: rgba(220, 160, 0, 0.25);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.05),
-    0 4px 16px rgba(220, 160, 0, 0.1);
-
-  .hl-card__label  { color: rgba(140, 100, 0, 0.5); }
-  .hl-card__value  { color: #7a5200; }
-  .hl-card__sub    { color: rgba(140, 100, 0, 0.38); }
-  .hl-card__watermark { opacity: 0.12; filter: none; }
-}
-
-// 옐로우
-.hl-card--yellow {
-  background: linear-gradient(135deg,
-    rgba($color-yellow, 0.22) 0%,
-    rgba($color-yellow, 0.07) 60%,
-    rgba(255, 255, 255, 0.5) 100%);
-  border-color: rgba($color-yellow, 0.28);
-
-  .hl-card__label { color: rgba(140, 100, 0, 0.5); }
-  .hl-card__value { color: #a07000; }
-  .hl-card__sub   { color: rgba(140, 100, 0, 0.38); }
+  background: linear-gradient(145deg, #eeeaff 0%, #f9f8ff 100%);
+  .hl-card__icon-circle { color: $tint-lavender-text; }
 }

@@ -2,84 +2,70 @@
 
 @use "../../styles/variables" as *;
 
-// ─────────────────────────────────────────────────────────────
-// 컨테이너
-// ─────────────────────────────────────────────────────────────
-
 .archive-container {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.72rem;
 
-  .page-title {
-    font-size: 1.6rem;
-    font-weight: 700;
-    margin-top: 0.5rem;
-    color: $color-text-main;
-    letter-spacing: -0.03em;
+  .archive-top-row {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    position: relative;
-    padding-bottom: 0.8rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+  }
 
-    &::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 48px;
-      height: 4px;
-      background-color: $color-blue;
-      border-radius: 4px;
-    }
+  .page-title {
+    font-size: 1.52rem;
+    font-weight: 600;
+    margin: 0;
+    color: $color-ink;
+    letter-spacing: -0.03em;
   }
 }
 
-// ─────────────────────────────────────────────────────────────
-// 연도 탭
-// ─────────────────────────────────────────────────────────────
-
+// ── 연도 캡슐 탭 ──────────────────────────────────────────────
 .year-tabs {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #ffffff;
+  padding: 3.5px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
 
   .year-tab {
-    padding: 0.4rem 1rem;
-    @include retro-border;
-    border-radius: 6px;
-    background-color: #fff;
-    font-weight: 800;
-    color: $color-text-main;
+    padding: 0.32rem 0.8rem;
+    border: none;
+    border-radius: 999px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: $color-text-sub;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
 
     &.active {
-      background-color: $color-yellow;
-    }
-
-    &--empty {
-      opacity: 0.4;
-      font-style: italic;
+      background-color: $color-ink;
+      color: #ffffff;
+      font-weight: 600;
     }
   }
 }
 
-// ─────────────────────────────────────────────────────────────
-// 월별 스크롤러 (히트맵 대체)
-// ─────────────────────────────────────────────────────────────
-
+// ── 상단 월별 세로 캡슐 스크롤러 (다회차 진행 도트 포함) ────────
 .month-scroller {
+  position: relative;
   display: flex;
-  gap: 0.6rem;
+  gap: 0.45rem;
   overflow-x: auto;
-  padding: 0.5rem 0.25rem 1rem; 
-  margin: 0 -0.5rem;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
+  padding: 0.2rem 1.15rem 0.35rem;
+  margin: 0 -1.15rem;
   scroll-behavior: smooth;
 
   &::-webkit-scrollbar {
@@ -89,292 +75,386 @@
 
 .month-pill {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 0.5rem 1.1rem;
-  border-radius: 20px;
-  border: 1px solid rgba(0,0,0,0.06);
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  justify-content: center;
+  gap: 3px;
+  min-width: 48px;
+  height: 54px;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.025);
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
   flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+
+  &__label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: $color-ink;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  &__count {
+    font-size: 0.61rem;
+    font-weight: 500;
+    color: $color-text-muted;
+    line-height: 1;
+  }
+
+  &__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3.5px;
+    height: 9px;
+
+    .m-dot {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: rgba(22, 23, 27, 0.22);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+  }
 
   &--empty {
     opacity: 0.4;
     cursor: default;
+    box-shadow: none;
+    background: rgba(255, 255, 255, 0.55);
   }
 
   &--active {
-    background: #0f172a; 
-    border-color: #0f172a;
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    background: $color-ink;
+    border-color: $color-ink;
+    box-shadow: 0 6px 16px rgba(22, 23, 27, 0.16);
 
     .month-pill__label {
-      color: #fff;
-      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .month-pill__count {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .month-pill__dots .m-dot {
+      background: rgba(255, 255, 255, 0.32);
+
+      &.is-current {
+        background: #ffffff;
+        transform: scale(1.25);
+      }
     }
   }
 
   &:not(&--empty):not(&--active):hover {
-    background: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  }
-
-  &__label {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: $color-text-main;
-  }
-
-  &__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: $color-blue;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
   }
 }
 
-// ─────────────────────────────────────────────────────────────
-// 타임라인 피드
-// ─────────────────────────────────────────────────────────────
-
-.timeline-feed {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding-top: 0.5rem;
-}
-
-.timeline-month-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-// 월 구분선
-.timeline-month-label {
+// ── 카드 데크 상단 상태 · 다회차 날짜 탭 · 좌우 이동 툴바 ───────
+.diary-deck-toolbar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: 1.5rem 0 1.2rem 0;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0.1rem;
 
-  span {
-    font-size: 0.9rem;
-    font-weight: 900;
-    color: $color-text-main;
-  }
-
-  &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, rgba(0,0,0,0.08), transparent);
-  }
-}
-
-// ─────────────────────────────────────────────────────────────
-// 타임라인 아이템 (리얼 타임라인)
-// ─────────────────────────────────────────────────────────────
-
-.timeline-item {
-  position: relative;
-  display: flex;
-  gap: 0.8rem;
-  padding-bottom: 2rem;
-
-  &--last {
-    .timeline-axis__line {
-      display: none; // 그룹의 마지막 아이템은 밑으로 이어지는 선 제거
-    }
-  }
-}
-
-// ── 리얼 타임라인 축 (왼쪽) ──
-.timeline-axis {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 48px;
-  flex-shrink: 0;
-  position: relative;
-
-  &__node {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #fff;
-    border: 1px solid rgba(0,0,0,0.05);
-    display: flex;
+  &__status {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    z-index: 2;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    gap: 7px;
+    min-width: 0;
+    flex-wrap: wrap;
 
-    .node-emoji {
-      font-size: 1.3rem;
-      line-height: 1;
-    }
-  }
-
-  &__date {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 0.4rem;
-    background: transparent;
-    padding: 2px 0;
-    z-index: 2;
-
-    .date-main {
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: $color-text-main;
-      letter-spacing: -0.02em;
-    }
-
-    .date-dow {
-      font-size: 0.65rem;
+    .status-month {
+      font-size: 0.84rem;
       font-weight: 600;
-      color: $color-text-sub;
+      color: $color-ink;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
     }
   }
 
-  &__line {
-    position: absolute;
-    top: 76px; 
-    bottom: -2rem; 
-    left: 50%;
-    transform: translateX(-50%);
-    width: 2px;
-    background: rgba(0,0,0,0.06);
-    z-index: 1;
+  .status-count {
+    font-size: 0.67rem;
+    font-weight: 500;
+    color: $color-text-sub;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    padding: 2px 8.5px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  // 월 2회 이상일 때 나타나는 날짜 빠른 스위치 탭
+  .month-sub-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #ffffff;
+    padding: 2.5px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.045);
+  }
+
+  .month-sub-pill {
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: $color-text-sub;
+    padding: 2.5px 8.5px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &.is-active {
+      background: $color-ink;
+      color: #ffffff;
+      font-weight: 600;
+    }
+  }
+
+  &__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+
+    .deck-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.045);
+      background: #ffffff;
+      color: $color-ink;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      transition:
+        background-color 0.16s ease,
+        color 0.16s ease,
+        opacity 0.16s ease,
+        transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+
+      &:hover:not(:disabled) {
+        background: $color-ink;
+        color: #ffffff;
+      }
+
+      &:active:not(:disabled) {
+        transform: scale(0.93);
+      }
+
+      &:disabled {
+        opacity: 0.32;
+        cursor: default;
+        box-shadow: none;
+      }
+    }
   }
 }
 
-// ── 오른쪽 카드 (글래스모피즘 & 단순화) ──
-.timeline-card {
-  flex: 1;
-  min-width: 0;
-  background: rgba(255, 255, 255, 0.95);
-  border: none;
-  border-radius: 16px;
-  box-shadow: 
-    0 4px 16px rgba(0, 0, 0, 0.04),
-    0 1px 3px rgba(0, 0, 0, 0.02);
-  padding-bottom: 0.5rem;
-  transition: transform 0.2s, box-shadow 0.2s;
+// ── 활성 카드 높이에 맞춰 부드럽게 정렬되는 뷰포트 ──────────────
+.diary-carousel-viewport {
+  margin: 0 -1.15rem;
   overflow: hidden;
+  transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 
-      0 8px 24px rgba(0, 0, 0, 0.06),
-      0 2px 6px rgba(0, 0, 0, 0.03);
+.diary-carousel-track {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 4.5% 18px;
+  box-sizing: border-box;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.is-single {
+    padding-left: 1.15rem;
+    padding-right: 1.15rem;
+
+    .diary-slide {
+      flex: 0 0 100%;
+    }
+  }
+
+  &.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+
+.diary-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+// ── 가로 모임 기록 벤토 카드 ──────────────────────────────────
+.diary-card {
+  width: 100%;
+  box-sizing: border-box;
+  @include bento-card(26px);
+  padding: 1.05rem 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+
+  &.is-side {
+    opacity: 0.56;
+    transform: scale(0.975);
+    cursor: pointer;
+  }
+
+  &.is-active {
+    opacity: 1;
+    transform: scale(1);
   }
 
   &--target-highlight {
-    box-shadow: 0 0 0 3px rgba($color-blue, 0.3), 0 8px 24px rgba(0, 0, 0, 0.08) !important;
-    animation: pulseHighlight 2s ease-in-out 3;
+    box-shadow: 0 0 0 2px $color-ink, 0 14px 32px rgba(15, 23, 42, 0.1) !important;
+    animation: pulseHighlight 1.8s ease-in-out 2;
   }
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem 1.1rem 0.5rem;
+    gap: 0.75rem;
   }
 
-  &__games-count {
-    font-size: 0.85rem;
-    font-weight: 800;
-    color: $color-blue;
-    letter-spacing: -0.01em;
+  &__date-group {
+    display: flex;
+    align-items: center;
+    gap: 0.68rem;
+    min-width: 0;
+  }
+
+  &__emoji {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: $color-surface-subtle;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+
+  &__title-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__date-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  &__date {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: $color-ink;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  &__dow {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: $color-text-sub;
+    white-space: nowrap;
+  }
+
+  &__summary {
+    font-size: 0.71rem;
+    font-weight: 500;
+    color: $color-text-muted;
   }
 
   &__edit-btn {
-    background: none;
+    width: 34px;
+    height: 34px;
+    background: $color-surface-subtle;
     border: none;
-    color: #cbd5e1;
+    color: $color-text-sub;
     cursor: pointer;
-    padding: 6px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    transition: background-color 0.18s ease, color 0.18s ease;
     flex-shrink: 0;
 
     &:hover {
-      color: $color-blue;
-      background: rgba($color-blue, 0.1);
+      color: #ffffff;
+      background: $color-ink;
     }
   }
 
-  // ── 세련된 인용구(Quote) 스타일 메모 ──
-  &__memo {
-    margin: 0 1.1rem 1rem;
-    padding: 0.8rem 1.1rem 0.8rem 1.6rem;
-    background: #f8fafc; // 아주 연한 쿨그레이
-    border-radius: 8px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #475569;
-    line-height: 1.5;
-    position: relative;
-
-    &::before {
-      content: '"';
-      position: absolute;
-      top: 0.5rem;
-      left: 0.4rem;
-      font-size: 1.8rem;
-      color: rgba(0,0,0,0.08);
-      font-family: serif;
-      line-height: 1;
-    }
-  }
-
-  // ── 사진 갤러리 ──────────────────────────────────────────
   &__photos {
-    margin: 0 0.9rem 0.75rem;
     display: grid;
-    gap: 0.4rem;
-    border-radius: 10px;
+    gap: 0.36rem;
+    border-radius: 18px;
     overflow: hidden;
 
-    // 사진 1장: 전체 너비
     &--1 {
       grid-template-columns: 1fr;
-
-      .timeline-card__photo-wrap {
-        height: 180px;
-      }
+      .diary-card__photo-wrap { height: 182px; }
     }
 
-    // 사진 2장: 반반
     &--2 {
       grid-template-columns: 1fr 1fr;
-
-      .timeline-card__photo-wrap {
-        height: 130px;
-      }
+      .diary-card__photo-wrap { height: 132px; }
     }
 
-    // 사진 3장: 왼쪽 크게 + 오른쪽 두 장 세로
     &--3 {
       grid-template-columns: 1fr 1fr;
       grid-template-rows: auto auto;
 
-      .timeline-card__photo-wrap:first-child {
+      .diary-card__photo-wrap:first-child {
         grid-row: 1 / 3;
-        height: 200px;
+        height: 196px;
       }
 
-      .timeline-card__photo-wrap:not(:first-child) {
+      .diary-card__photo-wrap:not(:first-child) {
         height: 96px;
       }
     }
@@ -384,7 +464,7 @@
     position: relative;
     overflow: hidden;
     cursor: pointer;
-    background: #f5f5f5;
+    background: $color-surface-subtle;
 
     img {
       width: 100%;
@@ -406,34 +486,268 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.2s;
-    font-size: 1.5rem;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+    font-size: 1.25rem;
     opacity: 0;
 
-    .timeline-card__photo-wrap:hover & {
-      background: rgba(0, 0, 0, 0.25);
+    .diary-card__photo-wrap:hover & {
+      background: rgba(15, 23, 42, 0.22);
       opacity: 1;
     }
   }
 
-  // ── 사진 갤러리 ──────────────────────────────────────────
+  &__memo {
+    margin: 0;
+    padding: 0.72rem 0.9rem;
+    background: $color-surface-subtle;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #475569;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
 
-  // 게임 로그들
   &__logs {
-    padding: 0 0.9rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__logs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__logs-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: $color-text-sub;
+    letter-spacing: -0.01em;
+  }
+
+  .diary-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: none;
+    background: $color-surface-subtle;
+    color: $color-text-sub;
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3.5px 9.5px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+      background: $color-ink;
+      color: #ffffff;
+    }
+  }
+
+  &__logs-list {
+    display: flex;
+    flex-direction: column;
   }
 }
 
-// ─────────────────────────────────────────────────────────────
-// 컴팩트 게임 로그 리스트 (log-row)
-// ─────────────────────────────────────────────────────────────
+// ── 4인 고정 게임 결과 매트릭스 표 ──────────────────────────────
+.result-matrix {
+  background: $color-surface-subtle;
+  border-radius: 18px;
+  padding: 0.55rem 0.52rem 0.4rem;
+  display: flex;
+  flex-direction: column;
 
+  &__head,
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(112px, 1.85fr) repeat(4, minmax(0, 1fr));
+    align-items: center;
+    column-gap: 3px;
+  }
+
+  &__head {
+    padding-bottom: 0.46rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .rm-head-label {
+    font-size: 0.67rem;
+    font-weight: 500;
+    color: $color-text-muted;
+    padding-left: 2px;
+  }
+
+  .rm-member-col {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+
+    .rm-member-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+
+      &[data-color="red"]    { background: $color-red; }
+      &[data-color="blue"]   { background: $color-blue; }
+      &[data-color="green"]  { background: $color-green; }
+      &[data-color="yellow"] { background: $color-yellow; }
+    }
+
+    .rm-member-name {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: $color-ink;
+      white-space: nowrap;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__row {
+    min-height: 38px;
+    padding: 0.38rem 0;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.04);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .rm-game-col {
+    display: flex;
+    align-items: center;
+    gap: 6.5px;
+    min-width: 0;
+    padding-right: 4px;
+
+    .rm-game-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.72rem;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    .rm-game-text {
+      min-width: 0;
+      line-height: 1.28;
+    }
+
+    .rm-game-name {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: $color-ink;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      letter-spacing: -0.02em;
+    }
+
+    .rm-play-count {
+      display: inline-block;
+      margin-left: 3.5px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: $color-text-muted;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+
+  .rm-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .rm-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+
+    // 1등 / 최다승: 멤버 고유 파스텔 필로 한눈에 강조
+    &--first {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2.5px 7.5px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: $color-ink;
+
+      &[data-color="red"]    { background: $tint-red-bg; color: $tint-red-text; }
+      &[data-color="blue"]   { background: $tint-blue-bg; color: $tint-blue-text; }
+      &[data-color="green"]  { background: $tint-green-bg; color: $tint-green-text; }
+      &[data-color="yellow"] { background: $tint-yellow-bg; color: $tint-yellow-text; }
+    }
+
+    // 2등~4등: 배경 없이 단정한 텍스트로 1등과 대비
+    &--rank {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: $color-text-sub;
+    }
+
+    // 협동 / 친선 참여: 4인 멤버 고유색과 겹치지 않는 차분한 소프트 라벤더 필
+    &--coop {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: #5d4bb0;
+      background: #efecfb;
+      border: 1px solid rgba(109, 74, 255, 0.1);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+  }
+
+  .rm-empty {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.1);
+  }
+}
+
+// ── 순서별 풀어서 보기 리스트 행 ───────────────────────────────
 .log-row {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.045);
+
+  &:first-child {
+    padding-top: 0.2rem;
+  }
 
   &:last-child {
     border-bottom: none;
@@ -442,22 +756,23 @@
 
   &__index {
     font-size: 0.65rem;
-    font-weight: 800;
-    color: #cbd5e1;
-    min-width: 14px;
-    text-align: right;
+    font-weight: 500;
+    color: $color-text-muted;
+    min-width: 16px;
+    font-variant-numeric: tabular-nums;
   }
 
   &__thumb {
-    width: 42px;
-    height: 42px;
+    width: 34px;
+    height: 34px;
     border-radius: 10px;
     overflow: hidden;
-    background: #f1f5f9;
+    background: $color-surface-subtle;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    font-size: 0.9rem;
 
     img {
       width: 100%;
@@ -469,91 +784,112 @@
   &__info {
     flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
 
-  &__game-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    
     .name {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: $color-text-main;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    
-    .duration {
-      font-size: 0.65rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      color: #94a3b8;
-      flex-shrink: 0;
+      color: $color-ink;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
     }
   }
 
   &__result {
-    font-size: 0.75rem;
-    margin-top: 0.15rem;
+    flex-shrink: 0;
+    max-width: 50%;
+    display: flex;
+    justify-content: flex-end;
 
     .no-result {
-      color: #64748b;
-      font-weight: 700;
-      background: #f1f5f9;
-      padding: 0.25rem 0.6rem;
-      border-radius: 12px;
-      display: inline-block;
+      color: $color-text-sub;
+      font-size: 0.67rem;
+      font-weight: 500;
+      background: $color-surface-subtle;
+      padding: 0.18rem 0.52rem;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .winners {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      justify-content: flex-end;
+      gap: 0.28rem;
       flex-wrap: wrap;
 
       .winner-badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.2rem;
-        padding: 0.25rem 0.65rem;
-        border-radius: 12px;
-        font-weight: 800;
-        font-size: 0.75rem;
-        letter-spacing: -0.01em;
+        gap: 0.28rem;
+        padding: 0.18rem 0.56rem 0.18rem 0.46rem;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 0.69rem;
+        white-space: nowrap;
 
-        .crown {
-          font-size: 0.8rem;
-          margin-top: -2px;
+        .winner-dot {
+          width: 5.5px;
+          height: 5.5px;
+          border-radius: 50%;
+          flex-shrink: 0;
         }
 
-        &[data-color="red"] { 
-          background: rgba($color-red, 0.12); 
-          color: darken($color-red, 10%); 
+        &[data-color="red"] {
+          background: $tint-red-bg;
+          color: $tint-red-text;
+          .winner-dot { background: $color-red; }
         }
-        &[data-color="blue"] { 
-          background: rgba($color-blue, 0.12); 
-          color: darken($color-blue, 10%); 
+        &[data-color="blue"] {
+          background: $tint-blue-bg;
+          color: $tint-blue-text;
+          .winner-dot { background: $color-blue; }
         }
-        &[data-color="green"] { 
-          background: rgba($color-green, 0.12); 
-          color: darken($color-green, 10%); 
+        &[data-color="green"] {
+          background: $tint-green-bg;
+          color: $tint-green-text;
+          .winner-dot { background: $color-green; }
         }
-        &[data-color="yellow"] { 
-          background: rgba($color-yellow, 0.2); 
-          color: #b45309; // 진한 오렌지/브라운 톤
+        &[data-color="yellow"] {
+          background: $tint-yellow-bg;
+          color: $tint-yellow-text;
+          .winner-dot { background: $color-yellow; }
         }
       }
     }
   }
 }
 
-// ─────────────────────────────────────────────────────────────
-// 빈 상태
-// ─────────────────────────────────────────────────────────────
+// ── 하단 미니 페이지네이션 도트 (현재 카드 바로 아래 밀착) ──────
+.diary-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0.15rem 0 0.4rem;
+  flex-wrap: wrap;
+
+  .diary-dot {
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    border-radius: 999px;
+    border: none;
+    background: rgba(22, 23, 27, 0.16);
+    cursor: pointer;
+    transition:
+      width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &.is-active {
+      width: 18px;
+      background: $color-ink;
+    }
+  }
+}
 
 .archive-empty {
   display: flex;
@@ -561,119 +897,132 @@
   align-items: center;
   justify-content: center;
   padding: 4rem 1rem;
-  gap: 0.5rem;
+  gap: 0.45rem;
   color: $color-text-sub;
+  @include bento-card(26px);
 
   &__icon {
-    font-size: 2.5rem;
-    margin-bottom: 0.25rem;
+    font-size: 2.3rem;
+    margin-bottom: 0.2rem;
   }
 
   p {
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: $color-ink;
     margin: 0;
   }
 
   &__sub {
-    font-size: 0.82rem !important;
-    font-weight: 500 !important;
+    font-size: 0.8rem !important;
+    font-weight: 400 !important;
+    color: $color-text-sub !important;
   }
 }
 
-// ─────────────────────────────────────────────────────────────
-// 라이트박스
-// ─────────────────────────────────────────────────────────────
-
+// ── 포털 라이트박스 (어떤 배경·사진 위에서도 닫기 X 버튼 100% 시인성 확보) ──
 .photo-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 2000;
-  background: rgba(0, 0, 0, 0.92);
+  z-index: 3000;
+  background: rgba(12, 13, 16, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
 
-  // 닫기 버튼
   .lightbox-close {
-    position: absolute;
-    top: max(1.25rem, env(safe-area-inset-top));
-    right: 1.25rem;
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: #fff;
-    width: 40px;
-    height: 40px;
+    position: fixed;
+    top: max(1.1rem, calc(env(safe-area-inset-top) + 0.75rem));
+    right: 1.1rem;
+    background: rgba(22, 23, 27, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.15s;
-    z-index: 1;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+    z-index: 3010;
 
-    &:hover { background: rgba(255, 255, 255, 0.25); }
+    &:hover {
+      background: #ffffff;
+      color: $color-ink;
+    }
+
+    &:active {
+      transform: scale(0.93);
+    }
   }
 
-  // 이미지
   .lightbox-content {
     max-width: 100%;
     max-height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3.5rem 3.5rem;
+    padding: 4rem 3.2rem;
+    box-sizing: border-box;
   }
 
   .lightbox-img {
     max-width: 100%;
     max-height: calc(100dvh - 8rem);
     object-fit: contain;
-    border-radius: 8px;
+    border-radius: 14px;
     user-select: none;
   }
 
-  // 이전/다음 버튼
   .lightbox-nav {
-    position: absolute;
+    position: fixed;
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: #fff;
-    width: 44px;
-    height: 44px;
+    background: rgba(22, 23, 27, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.15s;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    transition: background-color 0.15s ease;
+    z-index: 3010;
 
-    &:hover { background: rgba(255, 255, 255, 0.28); }
+    &:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
 
-    &--prev { left: 0.75rem; }
-    &--next { right: 0.75rem; }
+    &--prev { left: 0.85rem; }
+    &--next { right: 0.85rem; }
   }
 
-  // 하단 도트 인디케이터
   .lightbox-dots {
-    position: absolute;
-    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    position: fixed;
+    bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 0.5rem;
+    gap: 0.45rem;
+    z-index: 3010;
   }
 
   .lightbox-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.38);
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background-color 0.2s;
 
     &--active {
       background: #fff;
@@ -682,13 +1031,10 @@
 }
 
 @keyframes pulseHighlight {
-  0% {
-    box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2), 0 2px 8px rgba(0, 0, 0, 0.05);
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(22, 23, 27, 0.22), 0 8px 24px rgba(15, 23, 42, 0.06);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(66, 133, 244, 0.4), 0 4px 16px rgba(66, 133, 244, 0.25);
-  }
-  100% {
-    box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2), 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 0 0 4px rgba(22, 23, 27, 0.55), 0 12px 30px rgba(15, 23, 42, 0.12);
   }
 }

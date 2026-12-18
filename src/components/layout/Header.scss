@@ -2,15 +2,16 @@
 @use "../../styles/variables" as *;
 
 .global-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.95rem 1.25rem 0.75rem;
-  background: rgba(255, 255, 255, 0.7);
+  padding: 0.95rem 1.15rem 0.65rem;
+  background: rgba(244, 244, 246, 0.78);
   backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-  z-index: 10;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  z-index: 40;
 
   .logo {
     line-height: 1;
@@ -20,21 +21,20 @@
       color: inherit;
       display: inline-flex;
       align-items: baseline;
-      gap: 0;
+      gap: 3px;
     }
 
     .logo-bms {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.06rem;
-      color: $color-text-main;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      color: $color-ink;
     }
 
     .logo-crew {
-      font-size: 1.1rem;
+      font-size: 1.14rem;
       font-weight: 500;
-      margin-left: 0.15rem;
-      letter-spacing: -0.04rem;
+      letter-spacing: -0.025em;
       color: $color-text-sub;
     }
   }
@@ -42,43 +42,44 @@
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 
     .header-tool-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 0.38rem 0.65rem;
-      border-radius: 20px;
-      border: 1px solid rgba(0, 0, 0, 0.07);
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(10px);
-      font-size: 0.8rem;
-      font-weight: 800;
+      gap: 5px;
+      height: 34px;
+      padding: 0 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.045);
+      background: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 600;
       font-family: inherit;
-      color: $color-text-main;
+      color: $color-ink;
       cursor: pointer;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-      transition: all 0.15s ease;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
 
       svg {
-        color: $color-blue;
-        transition: transform 0.15s;
+        color: $color-text-sub;
+        stroke-width: 1.8;
+        transition: color 0.18s ease;
       }
 
       &:hover {
-        background: #ffffff;
-        border-color: rgba(5, 140, 215, 0.3);
-        transform: translateY(-1px);
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+        background: $color-ink;
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(22, 23, 27, 0.12);
 
         svg {
-          transform: scale(1.1);
+          color: #ffffff;
         }
       }
 
       &:active {
-        transform: scale(0.96);
+        transform: scale(0.95);
       }
     }
   }

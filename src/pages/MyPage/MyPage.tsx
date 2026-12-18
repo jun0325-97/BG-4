@@ -24,12 +24,12 @@ import "./MyPage.scss";
 
 import { calculateMemberStats } from "../../utils/calculateMemberStats";
 
-// 차트 색상을 멤버 고유색에 맞추기 위한 매핑
+// 차트 색상을 멤버 고유색에 맞추기 위한 매핑 (정제된 에디토리얼 채도)
 const THEME_COLORS = {
-  red: "#ff5757",
-  blue: "#5271ff",
-  green: "#7ed957",
-  yellow: "#ffde59",
+  red: "#f05643",
+  blue: "#257bf4",
+  green: "#12a167",
+  yellow: "#e59a18",
 };
 
 export default function MyPage() {
@@ -104,19 +104,20 @@ export default function MyPage() {
         ) : (
           <>
             <div className="radar-wrapper">
-              <ResponsiveContainer width="100%" height={260}>
-                <RadarChart cx="50%" cy="50%" outerRadius="60%" data={stats.radar}>
-                  <PolarGrid stroke="#eeeeee" />
+              <ResponsiveContainer width="100%" height={252}>
+                <RadarChart cx="50%" cy="50%" outerRadius="62%" data={stats.radar}>
+                  <PolarGrid stroke="rgba(15, 23, 42, 0.07)" />
                   <PolarAngleAxis
                     dataKey="genre"
-                    tick={{ fill: "#1a1a1a", fontSize: 12, fontWeight: 800 }}
+                    tick={{ fill: "#475569", fontSize: 11.5, fontWeight: 600 }}
                   />
                   <Radar
                     name={member.name}
                     dataKey="win"
                     stroke={chartColor}
+                    strokeWidth={2}
                     fill={chartColor}
-                    fillOpacity={0.6}
+                    fillOpacity={0.22}
                   />
                 </RadarChart>
               </ResponsiveContainer>

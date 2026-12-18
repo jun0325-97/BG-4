@@ -234,14 +234,14 @@ export default function Library() {
       <div className="page-title-row">
         <h1 className="page-title">보드게임 책장</h1>
         <button className="roulette-btn" onClick={() => setIsPickerModalOpen(true)} title="오늘 뭐 할까?">
-          <Dices size={24} />
+          <Dices size={19} strokeWidth={1.8} />
         </button>
       </div>
 
       {/* 검색창 및 필터 토글 버튼 영역 */}
       <div className="search-filter-header">
         <div className="search-bar">
-          <Search className="search-icon" size={20} />
+          <Search className="search-icon" size={17} strokeWidth={1.8} />
           <input
             type="text"
             placeholder="어떤 게임을 찾으시나요?"
@@ -254,7 +254,7 @@ export default function Library() {
           onClick={() => setIsFilterOpen(!isFilterOpen)}
           aria-label="상세 필터 토글"
         >
-          <SlidersHorizontal size={20} />
+          <SlidersHorizontal size={17} strokeWidth={1.8} />
         </button>
       </div>
 
@@ -319,14 +319,14 @@ export default function Library() {
             onClick={() => setViewMode("grid")}
             aria-label="그리드 뷰"
           >
-            <LayoutGrid size={20} />
+            <LayoutGrid size={16} strokeWidth={1.8} />
           </button>
           <button
             className={`view-toggle__btn ${viewMode === "list" ? "active" : ""}`}
             onClick={() => setViewMode("list")}
             aria-label="리스트 뷰"
           >
-            <LayoutList size={20} />
+            <LayoutList size={16} strokeWidth={1.8} />
           </button>
         </div>
       </div>
@@ -429,7 +429,7 @@ export default function Library() {
             <div className="modal-header">
               <h2>{selectedGame.name}</h2>
               <button className="close-btn" onClick={() => setSelectedGame(null)}>
-                <X size={24} />
+                <X size={18} strokeWidth={1.9} />
               </button>
             </div>
 

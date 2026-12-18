@@ -112,7 +112,7 @@ export default function BottomNav({ onFabClick }: BottomNavProps) {
                 to={to}
                 className={`bottom-nav__tab ${isActive ? "active" : ""}`}
               >
-                <Icon size={22} strokeWidth={isActive ? 2.5 : 2} />
+                <Icon size={20} strokeWidth={isActive ? 2.1 : 1.75} />
                 <span>{label}</span>
               </Link>
             );
@@ -126,7 +126,7 @@ export default function BottomNav({ onFabClick }: BottomNavProps) {
             onClick={onFabClick}
             aria-label="기록 추가"
           >
-            <Plus size={26} strokeWidth={2.5} />
+            <Plus size={21} strokeWidth={2} />
           </button>
         </div>
 
@@ -136,7 +136,7 @@ export default function BottomNav({ onFabClick }: BottomNavProps) {
             to="/archive"
             className={`bottom-nav__tab ${location.pathname.startsWith("/archive") ? "active" : ""}`}
           >
-            <Archive size={22} strokeWidth={location.pathname.startsWith("/archive") ? 2.5 : 2} />
+            <Archive size={20} strokeWidth={location.pathname.startsWith("/archive") ? 2.1 : 1.75} />
             <span>모임 기록</span>
           </Link>
 
@@ -146,7 +146,7 @@ export default function BottomNav({ onFabClick }: BottomNavProps) {
             onClick={() => setIsMyPageOpen((prev) => !prev)}
             aria-label="마이 페이지"
           >
-            <User size={22} strokeWidth={isMyPageActive || isMyPageOpen ? 2.5 : 2} />
+            <User size={20} strokeWidth={isMyPageActive || isMyPageOpen ? 2.1 : 1.75} />
             <span>마이 페이지</span>
           </button>
         </div>

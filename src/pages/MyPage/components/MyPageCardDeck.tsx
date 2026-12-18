@@ -3,7 +3,6 @@
 
 import { useMemo, useState, useRef, CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sparkles } from "lucide-react";
 import { Member } from "../../../types";
 import { getTitleByRank } from "../../../utils/getTitleByRank";
 import {
@@ -205,8 +204,7 @@ export default function MyPageCardDeck({
       {/* 1. 상단 크루 멤버 전환 바 */}
       <div className="deck-nav-bar">
         <div className="deck-tag">
-          <Sparkles size={13} className="deck-sparkle" />
-          <span>CREW CARD DECK</span>
+          <span>크루 프로필</span>
         </div>
 
         {/* 1위~4위 순서로 탭 제공 */}
@@ -287,15 +285,6 @@ export default function MyPageCardDeck({
 
                 {/* ✨ B. 대각선 액체 광택 스윕 (가벼운 스윕 광택) */}
                 <div className="deck-card__holo-sweep" />
-
-                {/* 1위 카드 전용 스파클 펄 */}
-                {isFirstRank && isActive && (
-                  <div className="deck-card__sparkles" aria-hidden>
-                    <span className="sparkle s1">✦</span>
-                    <span className="sparkle s2">✦</span>
-                    <span className="sparkle s3">✦</span>
-                  </div>
-                )}
 
                 {/* 카드 상단: 순위 + 칭호 & 장르 칭호 */}
                 <div className="deck-card__header">

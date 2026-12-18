@@ -2,30 +2,21 @@
 
 @use "../../../../styles/variables" as *;
 
-// ── 섹션 컨테이너 ─────────────────────────────────────────────
 .recent-gatherings-container {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  border-radius: 20px;
-  padding: 1.1rem 1.1rem;
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.06),
-    0 4px 16px rgba(0, 0, 0, 0.04);
+  @include bento-card(26px);
+  padding: 1.2rem 1.15rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.8rem;
   width: 100%;
-  max-width: 100%;
   box-sizing: border-box;
 }
 
-// ── 섹션 헤더 ─────────────────────────────────────────────────
 .recent-gatherings-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  box-sizing: border-box;
 
   .title-area {
     display: flex;
@@ -33,235 +24,191 @@
     gap: 0.5rem;
 
     .section-title {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #aaa;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      font-size: 1rem;
+      font-weight: 600;
+      color: $color-ink;
+      letter-spacing: -0.025em;
       margin: 0;
     }
   }
 
   .more-button {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 3px;
-    background: none;
+    gap: 2px;
+    background: $color-surface-subtle;
     border: none;
-    color: #aaa;
+    color: $color-text-sub;
     cursor: pointer;
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 0.71rem;
+    font-weight: 500;
     font-family: inherit;
-    padding: 4px 2px;
-    border-radius: 6px;
-    transition: color 0.15s ease;
+    padding: 4.5px 10.5px;
+    border-radius: 999px;
+    transition: background-color 0.18s ease, color 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
 
     &:hover {
-      color: #555;
-    }
-
-    .chevron-icon {
-      transition: transform 0.15s ease;
-    }
-
-    &:hover .chevron-icon {
-      transform: translateX(2px);
+      background: $color-ink;
+      color: #ffffff;
     }
   }
 }
 
-// ── 빈 상태 ──────────────────────────────────────────────────
 .empty-gatherings {
   padding: 2rem 1rem;
   text-align: center;
-  background: #fafafa;
-  border: 1px dashed rgba(0, 0, 0, 0.1);
-  border-radius: 14px;
-  width: 100%;
-  box-sizing: border-box;
+  background: $color-surface-subtle;
+  border-radius: 20px;
 
   p {
-    margin: 0 0 0.75rem 0;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #bbb;
+    margin: 0 0 0.8rem 0;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: $color-text-sub;
   }
 
   .create-link {
-    background: #111;
+    background: $color-ink;
     color: #fff;
     border: none;
-    padding: 0.55rem 1.1rem;
-    border-radius: 20px;
-    font-size: 0.82rem;
-    font-weight: 700;
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: opacity 0.2s;
-
-    &:hover { opacity: 0.75; }
   }
 }
 
-// ── 카드 그리드 ───────────────────────────────────────────────
+// 데스크톱에서도 찌그러지지 않도록 일관된 1열 벤토 리스트 스택 유지
 .gatherings-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  width: 100%;
-  box-sizing: border-box;
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 600px) {
-    grid-template-columns: minmax(0, 1fr);
-
-    .gathering-card:nth-child(n+3) {
-      display: none;
-    }
-  }
-}
-
-// ── 개별 카드 ─────────────────────────────────────────────────
-.gathering-card {
-  background: #fafafa;
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  border-radius: 16px;
-  padding: 0.9rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.gathering-card {
+  background: $color-surface-subtle;
+  border-radius: 18px;
+  padding: 0.88rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
   cursor: pointer;
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.2s ease;
-  position: relative;
+    background-color 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   width: 100%;
-  min-width: 0;
   box-sizing: border-box;
-  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 
   &:hover {
-    background: #ffffff;
-    border-color: rgba(0, 0, 0, 0.12);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    background: #eff1f5;
 
     .hover-arrow {
-      color: #333;
-      transform: translate(1px, -1px);
+      background: $color-ink;
+      color: #ffffff;
     }
   }
 
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
 
-  // ── 카드 상단: 이모지 + 날짜 ────────────────────────────────
   .card-top {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     width: 100%;
-    min-width: 0;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 
     .emoji-date {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
       min-width: 0;
     }
 
     .card-emoji {
       flex-shrink: 0;
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1rem;
-      background: #f0f0f0;
-      border-radius: 10px;
+      font-size: 1.05rem;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
 
     .date-block {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
+      align-items: baseline;
+      gap: 6px;
       min-width: 0;
-      line-height: 1.2;
     }
 
     .card-date {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #111;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: $color-ink;
       letter-spacing: -0.02em;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .card-dow {
-      font-size: 0.65rem;
-      font-weight: 500;
-      color: #bbb;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: $color-text-sub;
       white-space: nowrap;
     }
 
     .hover-arrow {
-      color: #ccc;
-      transition: all 0.2s ease;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: $color-text-sub;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.18s ease, color 0.18s ease;
       flex-shrink: 0;
-      margin-top: 2px;
     }
   }
 
-  // ── 카드 본문: 게임 태그 + 메모 ─────────────────────────────
   .card-main {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    width: 100%;
-    min-width: 0;
+    gap: 0.42rem;
+    padding-left: calc(36px + 0.6rem);
 
     .game-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 0.3rem;
-      width: 100%;
-      min-width: 0;
 
       .game-tag {
         display: inline-flex;
         align-items: center;
-        font-size: 0.68rem;
-        font-weight: 600;
-        color: #2563a8;
-        background: rgba(5, 140, 215, 0.08);
-        border: 1px solid rgba(5, 140, 215, 0.16);
-        padding: 0.15rem 0.5rem;
-        border-radius: 20px;
+        font-size: 0.69rem;
+        font-weight: 500;
+        color: #3f434c;
+        background: #ffffff;
+        padding: 0.18rem 0.58rem;
+        border-radius: 999px;
         max-width: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
 
         &--more {
-          background: #2563a8;
-          color: #fff;
-          border-color: #2563a8;
-          font-weight: 700;
-          padding: 0.15rem 0.4rem;
+          background: $color-ink;
+          color: #ffffff;
+          font-weight: 600;
+          padding: 0.18rem 0.48rem;
         }
       }
     }
@@ -269,15 +216,12 @@
     .card-memo {
       display: flex;
       align-items: center;
-      padding: 0.28rem 0.5rem;
       width: 100%;
-      box-sizing: border-box;
-      border-left: 2px solid #cbd5e1;
 
       .memo-text {
-        font-size: 0.72rem;
-        color: #64748b;
-        font-weight: 600;
+        font-size: 0.74rem;
+        color: $color-text-sub;
+        font-weight: 400;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;

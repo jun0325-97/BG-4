@@ -198,7 +198,7 @@ export default function GameRegistrationModal({ isOpen, onClose, editGame }: Pro
       <header className="modal-header">
         <h2 className="modal-title">{isEditMode ? "게임 정보 수정" : "새로운 게임 등록"}</h2>
         <button className="close-btn" onClick={onClose}>
-          <X size={28} />
+          <X size={18} strokeWidth={1.9} />
         </button>
       </header>
 
@@ -208,7 +208,7 @@ export default function GameRegistrationModal({ isOpen, onClose, editGame }: Pro
           {/* 자체 DB 자동완성 검색 영역 */}
           {!isEditMode && (
             <div className="form-group bgg-search-wrapper" ref={dropdownRef}>
-              <label>🔍 보드게임 검색</label>
+              <label>보드게임 검색</label>
               <div className="search-input-box">
                 <input
                   type="text"
@@ -221,7 +221,7 @@ export default function GameRegistrationModal({ isOpen, onClose, editGame }: Pro
                   placeholder="보드게임 이름 입력 (예: 스플렌더)"
                 />
                 <button type="button" className="search-btn" disabled>
-                  <Search size={20} />
+                  <Search size={18} strokeWidth={1.8} />
                 </button>
               </div>
 

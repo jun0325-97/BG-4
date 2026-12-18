@@ -29,27 +29,26 @@ export default function MemberCards({ members }: MemberCardsProps) {
     : [];
 
   // 승률 및 동점 타이브레이커 기준 내림차순 정렬 → 시상대와 100% 동일한 순위 보장
-  const ranked = sortRankedMembers(members)
-    .map((member, index) => {
-      const rankInfo = getTitleByRank(index + 1);
+  const ranked = sortRankedMembers(members).map((member, index) => {
+    const rankInfo = getTitleByRank(index + 1);
 
-      const labels: { text: string; type: "rank" | "special" }[] = [];
+    const labels: { text: string; type: "rank" | "special" }[] = [];
 
-      labels.push({
-        text: `${rankInfo.emoji} ${rankInfo.title}`,
-        type: "rank",
-      });
-
-      if (topOwners.includes(member.id)) {
-        labels.push({ text: "💰 게임 대주주", type: "rank" });
-      }
-
-      return {
-        ...member,
-        rank: index + 1,
-        labels,
-      };
+    labels.push({
+      text: `${rankInfo.emoji} ${rankInfo.title}`,
+      type: "rank",
     });
+
+    if (topOwners.includes(member.id)) {
+      labels.push({ text: "💰 게임 대주주", type: "rank" });
+    }
+
+    return {
+      ...member,
+      rank: index + 1,
+      labels,
+    };
+  });
 
   return (
     <div className="member-cards">
@@ -60,8 +59,18 @@ export default function MemberCards({ members }: MemberCardsProps) {
           data-color={member.color}
           onClick={() => navigate(`/mypage/${member.color}`)}
         >
-          <ArrowUpRight className="member-card__arrow" strokeWidth={2.5} />
+          <div className="member-card__top">
+            <span className="member-card__meta">
+              <span className="member-card__dot" />
+              <span>#{member.rank} · {member.winRate}%</span>
+            </span>
+            <span className="member-card__arrow-circle" aria-hidden="true">
+              <ArrowUpRight className="member-card__arrow" strokeWidth={1.8} />
+            </span>
+          </div>
+
           <span className="member-card__name">{member.name}</span>
+
           <div className="member-card__labels">
             {member.labels.map((label, idx) => (
               <span

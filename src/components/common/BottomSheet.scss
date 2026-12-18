@@ -2,41 +2,46 @@
 @use "../../styles/variables" as *;
 
 @keyframes slideUp {
-  from {
-    transform: translateY(100%);
-  }
-
-  to {
-    transform: translateY(0);
-  }
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
 }
 
 .bottom-sheet-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: 200;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 250;
 }
 
 .bottom-sheet {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
-  background: $color-card-bg;
-  border-radius: 20px 20px 0 0;
-  border: 2px solid $color-border;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  background: #ffffff;
+  border-radius: 28px 28px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-bottom: none;
+  box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.12);
   z-index: 998;
-  animation: slideUp 0.3s cubic-bezier(0.33, 1, 0.68, 1);
+  animation: slideUpSheet 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   max-height: 85vh;
   overflow-y: auto;
 
+  @keyframes slideUpSheet {
+    from { transform: translate(-50%, 100%); }
+    to   { transform: translate(-50%, 0); }
+  }
+
   &__handle {
-    width: 40px;
+    width: 38px;
     height: 4px;
-    background: #ddd;
-    border-radius: 2px;
+    background: #dfe2e8;
+    border-radius: 999px;
     margin: 0.75rem auto 0;
   }
 
@@ -44,56 +49,70 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 1.25rem 0.5rem;
-    border-bottom: 2px dashed #eee;
+    padding: 0.95rem 1.35rem 0.65rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.05);
   }
 
   &__title {
-    font-size: 1.1rem;
-    font-weight: 900;
-    color: $color-text-main;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $color-ink;
+    letter-spacing: -0.02em;
   }
 
   &__close {
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 0.9rem;
+    font-weight: 600;
     color: $color-text-sub;
-    padding: 0.25rem 0.5rem;
-    border-radius: 8px;
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    background: $color-surface-subtle;
+    border: none;
+    cursor: pointer;
 
     &:hover {
-      background: #f0f0f0;
-      color: $color-text-main;
+      background: $color-ink;
+      color: #ffffff;
     }
   }
 
   &__body {
-    padding: 1rem 1.25rem 2rem;
+    padding: 0.9rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom));
   }
 }
 
 .bottom-sheet-menu {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.4rem 0 1rem;
+  gap: 0.65rem;
+  padding: 0.25rem 0 0.5rem;
 
   .menu-item {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 1.05rem 1.25rem;
-    background-color: #fff;
-    @include retro-border;
+    padding: 1rem 1.15rem;
+    border: 1px solid rgba(15, 23, 42, 0.035);
     font-family: inherit;
-    color: $color-text-main;
+    color: $color-ink;
     cursor: pointer;
-    @include retro-shadow;
-    border-radius: 18px;
-    transition: all 0.15s ease;
+    border-radius: 22px;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
 
     svg {
       flex-shrink: 0;
+      width: 22px;
+      height: 22px;
     }
 
     .menu-item-text {
@@ -101,36 +120,34 @@
       flex-direction: column;
       align-items: flex-start;
       text-align: left;
+      gap: 2px;
 
       span {
-        font-size: 1.02rem;
-        font-weight: 800;
-        color: $color-text-main;
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: $color-ink;
+        letter-spacing: -0.02em;
       }
 
       small {
         font-size: 0.74rem;
-        font-weight: 600;
-        color: #888;
-        margin-top: 2px;
+        font-weight: 500;
+        color: $color-text-sub;
       }
     }
 
     &:nth-child(1) {
-      background: linear-gradient(135deg, rgba($color-red, 0.06), #ffffff);
-      border-color: rgba($color-red, 0.15);
+      background: linear-gradient(135deg, #fff1ed 0%, #fffaf9 100%);
       svg { color: $color-red; }
     }
 
     &:nth-child(2) {
-      background: linear-gradient(135deg, rgba($color-blue, 0.06), #ffffff);
-      border-color: rgba($color-blue, 0.15);
+      background: linear-gradient(135deg, #ecf4ff 0%, #f8fbff 100%);
       svg { color: $color-blue; }
     }
 
     &:nth-child(3) {
-      background: linear-gradient(135deg, rgba($color-green, 0.06), #ffffff);
-      border-color: rgba($color-green, 0.15);
+      background: linear-gradient(135deg, #e9f8f0 0%, #f7fcf9 100%);
       svg { color: $color-green; }
     }
   }

@@ -216,17 +216,16 @@ export default function RankHistoryChart({
               }}
             >
               <CartesianGrid
-                strokeDasharray="3 4"
                 vertical={false}
-                stroke="rgba(148, 163, 184, 0.22)"
+                stroke="rgba(15, 23, 42, 0.055)"
               />
 
               {activePoint && (
                 <ReferenceLine
                   x={activePoint.recordId}
-                  stroke="rgba(15, 23, 42, 0.16)"
-                  strokeDasharray="3 3"
-                  strokeWidth={1.5}
+                  stroke="rgba(15, 23, 42, 0.14)"
+                  strokeDasharray="2 3"
+                  strokeWidth={1}
                 />
               )}
 
@@ -280,8 +279,8 @@ export default function RankHistoryChart({
                     dataKey={dataKey}
                     name={m.name}
                     stroke={colorHex}
-                    strokeWidth={isFocused ? 3.8 : isDimmed ? 1.6 : 2.8}
-                    strokeOpacity={isDimmed ? 0.2 : 0.95}
+                    strokeWidth={isFocused ? 3 : isDimmed ? 1.4 : 2.15}
+                    strokeOpacity={isDimmed ? 0.18 : 0.92}
                     isAnimationActive={true}
                     animationDuration={450}
                     animationEasing="ease-out"
@@ -292,11 +291,11 @@ export default function RankHistoryChart({
                       const isPointSelected = index === safeIdx;
                       const radius = isPointSelected
                         ? isFocused
-                          ? 6.5
-                          : 5.5
+                          ? 5.5
+                          : 4.8
                         : isFocused
-                        ? 4.2
-                        : 3.4;
+                        ? 3.6
+                        : 2.8;
 
                       return (
                         <g
@@ -360,7 +359,7 @@ export default function RankHistoryChart({
               onClick={() => navigate(`/archive?id=${activePoint.recordId}`)}
             >
               <span>기록 보기</span>
-              <ArrowUpRight size={14} strokeWidth={2.4} />
+              <ArrowUpRight size={13} strokeWidth={1.9} />
             </button>
           </div>
 
@@ -377,7 +376,7 @@ export default function RankHistoryChart({
                   data-color={snap.color}
                   onClick={() => toggleMemberFocus(snap.color)}
                 >
-                  <div className="rh-snap-rank-row">
+                  <div className="rh-snap-left">
                     <span
                       className={`rh-snap-rank ${
                         snap.rank === 1 ? "is-first" : ""
@@ -385,18 +384,23 @@ export default function RankHistoryChart({
                     >
                       {snap.rank}위
                     </span>
+                    <span
+                      className="rh-snap-dot"
+                      style={{ backgroundColor: LINE_COLORS[snap.color] }}
+                    />
+                    <span className="rh-snap-name">{snap.name}</span>
+                  </div>
+
+                  <div className="rh-snap-right">
                     {snap.prevRank !== null && snap.rankDelta !== 0 && (
                       <span
                         className={`rh-snap-delta ${
                           isUp ? "is-up" : isDown ? "is-down" : ""
                         }`}
                       >
-                        {isUp ? `▲${snap.rankDelta}` : `▼${Math.abs(snap.rankDelta)}`}
+                        {isUp ? `+${snap.rankDelta}` : `-${Math.abs(snap.rankDelta)}`}
                       </span>
                     )}
-                  </div>
-                  <div className="rh-snap-member-row">
-                    <span className="rh-snap-name">{snap.name}</span>
                     <span className="rh-snap-rate">{snap.winRate}%</span>
                   </div>
                 </div>

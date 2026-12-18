@@ -1,24 +1,24 @@
 // src/styles/global.scss
 
-@use "reset"; // 방금 만든 _reset.scss를 불러옴
-@use "variables" as *; // 변수 사용을 위해 추가
-@import url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css');
+@use "reset";
+@use "variables" as *;
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-// 전체 폰트 패밀리를 영문은 Montserrat, 국문은 Paperlogy로 설정
 body {
-  font-family: 'Montserrat', 'Paperlogy', "Comic Sans MS", "Nunito", "Quicksand", sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-weight: 400;
   color: $color-text-main;
-  background-color: #fcfcfd;
-  background-image: 
-    radial-gradient(circle at 10% 20%, rgba(5, 140, 215, 0.04) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(253, 90, 70, 0.04) 0%, transparent 40%),
-    radial-gradient(circle at 50% 50%, rgba(255, 197, 103, 0.03) 0%, transparent 60%);
+  background-color: #f4f4f6;
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(255, 212, 194, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 85% 18%, rgba(204, 222, 255, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 50% 88%, rgba(226, 218, 255, 0.16) 0%, transparent 55%);
   background-attachment: fixed;
-  overscroll-behavior-y: none; /* 당겨서 새로고침 / 바운스 효과 방지 */
-}
-
-html {
-  // overflow-x: hidden;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.018em;
 }
 
 /* 네이티브 앱처럼 스크롤바 숨기기 */
@@ -26,23 +26,21 @@ html {
   display: none;
 }
 * {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 #root {
-  max-width: 600px;
+  max-width: 520px;
   margin: 0 auto;
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: rgba(255, 255, 255, 0.6);
+  background-color: transparent;
   position: relative;
 }
 
 .main-content {
   position: relative;
-  z-index: 15;
-  padding: 1.25rem 1rem calc(72px + env(safe-area-inset-bottom)) 1rem;
-  overflow-x: clip; /* 가로 스크롤 방지 및 상단 툴팁/팝오버가 잘리지 않도록 clip 적용 */
+  padding: 0.5rem 1.15rem calc(104px + env(safe-area-inset-bottom)) 1.15rem;
+  overflow-x: clip;
 }
-

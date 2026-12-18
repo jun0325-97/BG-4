@@ -1,20 +1,30 @@
 // src/pages/Archive/Archive.tsx
 
-import { useState, useMemo, useRef, useEffect } from "react";
+import {
+  useState,
+  useMemo,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+} from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { useStore } from "../../store/useStore";
-import { Edit2, X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react";
+import { Edit2, X, ChevronLeft, ChevronRight } from "lucide-react";
 import RecordRegistrationModal from "../../components/common/RecordRegistrationModal";
-import { GatheringRecord } from "../../types";
+import { GatheringRecord, Member, PlayLog } from "../../types";
 import PageTransition from "../../components/common/PageTransition";
 import "./Archive.scss";
 
-
-
 // ── 날짜 포맷 헬퍼 ────────────────────────────────────────────
 function formatDate(dateString: string) {
-  const [, month, day] = dateString.split("-");
-  return { month: parseInt(month, 10), day: parseInt(day, 10) };
+  const [year, month, day] = dateString.split("-");
+  return {
+    year: year || "",
+    month: parseInt(month, 10),
+    day: parseInt(day, 10),
+  };
 }
 
 function getDayOfWeek(dateString: string) {
@@ -22,73 +32,113 @@ function getDayOfWeek(dateString: string) {
   return ["일", "월", "화", "수", "목", "금", "토"][date.getDay()];
 }
 
-// ── 월 히트맵 ────────────────────────────────────────────────
+// ── 상단 월별 가로 스크롤러 (다회차 진행 도트 포함) ────────────
 interface MonthHeatmapProps {
-  records: GatheringRecord[];
+  chronologicalRecords: GatheringRecord[];
   selectedYear: string;
   activeMonth: string | null;
+  activeRecordId: string | null;
   onMonthClick: (month: string) => void;
 }
 
-function MonthHeatmap({ records, selectedYear, activeMonth, onMonthClick }: MonthHeatmapProps) {
+function MonthHeatmap({
+  chronologicalRecords,
+  selectedYear,
+  activeMonth,
+  activeRecordId,
+  onMonthClick,
+}: MonthHeatmapProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const monthCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
+  // 각 월에 속한 모임 ID 배열 (월 2회 이상일 때 현재 몇 번째 모임인지 도트로 표현)
+  const monthRecordIds = useMemo(() => {
+    const map: Record<string, string[]> = {};
     for (let m = 1; m <= 12; m++) {
       const key = `${selectedYear}-${String(m).padStart(2, "0")}`;
-      counts[key] = 0;
+      map[key] = [];
     }
-    records.forEach((rec) => {
-      if (rec.date.startsWith(selectedYear)) {
-        const key = rec.date.slice(0, 7);
-        if (counts[key] !== undefined) counts[key]++;
+    chronologicalRecords.forEach((rec) => {
+      const key = rec.date.slice(0, 7);
+      if (map[key]) {
+        map[key].push(rec.id);
       }
     });
-    return counts;
-  }, [records, selectedYear]);
+    return map;
+  }, [chronologicalRecords, selectedYear]);
 
-  // 활성화된 월 탭으로 자동 가로 스크롤 (화면 튀는 현상 방지)
   useEffect(() => {
     if (activeMonth && scrollRef.current) {
       const container = scrollRef.current;
-      const activeEl = container.querySelector(".month-pill--active") as HTMLElement;
+      const activeEl = container.querySelector(
+        ".month-pill--active"
+      ) as HTMLElement | null;
       if (activeEl) {
-        // scrollIntoView는 세로 스크롤(전체 페이지)까지 끌어올리므로
-        // 컨테이너 내부의 가로(scrollLeft)만 변경하여 중앙에 맞춤
         const containerWidth = container.clientWidth;
         const elOffset = activeEl.offsetLeft;
         const elWidth = activeEl.offsetWidth;
-        
+
         container.scrollTo({
           left: elOffset - containerWidth / 2 + elWidth / 2,
-          behavior: "smooth"
+          behavior: "smooth",
         });
       }
     }
   }, [activeMonth, selectedYear]);
 
-
-  const MONTH_NAMES = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"];
+  const MONTH_NAMES = [
+    "1월",
+    "2월",
+    "3월",
+    "4월",
+    "5월",
+    "6월",
+    "7월",
+    "8월",
+    "9월",
+    "10월",
+    "11월",
+    "12월",
+  ];
 
   return (
     <div className="month-scroller" ref={scrollRef}>
       {MONTH_NAMES.map((label, i) => {
         const key = `${selectedYear}-${String(i + 1).padStart(2, "0")}`;
-        const count = monthCounts[key] || 0;
+        const ids = monthRecordIds[key] || [];
+        const count = ids.length;
         const isActive = activeMonth === key;
         const hasData = count > 0;
 
         return (
           <button
             key={key}
-            className={`month-pill ${isActive ? "month-pill--active" : ""} ${!hasData ? "month-pill--empty" : ""}`}
+            type="button"
+            className={`month-pill ${isActive ? "month-pill--active" : ""} ${
+              !hasData ? "month-pill--empty" : ""
+            }`}
             onClick={() => hasData && onMonthClick(key)}
             disabled={!hasData}
             aria-label={`${label} ${count}회`}
           >
             <span className="month-pill__label">{label}</span>
-            {hasData && <span className="month-pill__dot" />}
+            {hasData ? (
+              count >= 2 ? (
+                <span className="month-pill__dots" aria-hidden="true">
+                  {ids.map((id) => (
+                    <span
+                      key={id}
+                      className={`m-dot ${
+                        isActive && id === activeRecordId ? "is-current" : ""
+                      }`}
+                    />
+                  ))}
+                </span>
+              ) : (
+                <span className="month-pill__count">1회</span>
+              )
+            ) : (
+              <span className="month-pill__count">·</span>
+            )}
           </button>
         );
       })}
@@ -96,180 +146,267 @@ function MonthHeatmap({ records, selectedYear, activeMonth, onMonthClick }: Mont
   );
 }
 
-// ── 승자 계산 헬퍼 ──────────────────────────────────────────
-function getWinners(
-  log: GatheringRecord["playLogs"][0],
-  members: { id: string; name: string; color: string }[]
-) {
-  if (log.resultType === "winner_only") {
-    return log.results
-      .filter((r) => r.isWinner)
-      .map((r) => members.find((m) => m.id === r.memberId))
-      .filter((m): m is NonNullable<typeof m> => !!m);
-  }
-  if (log.resultType === "ranked") {
-    return log.results
-      .filter((r) => r.rank === 1)
-      .map((r) => members.find((m) => m.id === r.memberId))
-      .filter((m): m is NonNullable<typeof m> => !!m);
-  }
-  return [];
+// ── 4인 그리드 표 셀 데이터 생성 헬퍼 (각 플레이 판마다 별개 Row) ──
+type CellKind = "first" | "rank" | "coop" | "empty";
+
+interface GridCellData {
+  text: string;
+  kind: CellKind;
 }
 
-// ── 타임라인 카드 ─────────────────────────────────────────────
-interface TimelineCardProps {
+interface GameGridRow {
+  rowId: string;
+  gameName: string;
+  imageUrl?: string;
+  cells: Record<string, GridCellData>;
+}
+
+function buildGameGridRows(
+  playLogs: PlayLog[],
+  members: Member[],
+  boardGames: { id: string; name: string; imageUrl?: string; genre?: string }[]
+): GameGridRow[] {
+  const allMemberIds = members.map((m) => m.id);
+
+  return playLogs.map((log) => {
+    const game = boardGames.find((g) => g.id === log.gameId);
+    const gameName = game?.name || "알 수 없는 게임";
+    const isCoopGenre = game?.genre === "협력";
+    const cells: Record<string, GridCellData> = {};
+
+    const participants =
+      log.participatingMembers && log.participatingMembers.length > 0
+        ? log.participatingMembers
+        : allMemberIds;
+
+    const hasAnyWinner = log.results.some((r) => r.isWinner || r.rank === 1);
+
+    members.forEach((m) => {
+      if (!participants.includes(m.id)) {
+        cells[m.id] = { text: "", kind: "empty" };
+        return;
+      }
+
+      if (log.resultType === "no_result" || (!hasAnyWinner && isCoopGenre)) {
+        cells[m.id] = {
+          text: isCoopGenre ? "협동" : "참여",
+          kind: "coop",
+        };
+        return;
+      }
+
+      const res = log.results.find((r) => r.memberId === m.id);
+
+      if (log.resultType === "ranked") {
+        if (res?.rank === 1) {
+          cells[m.id] = { text: "1등", kind: "first" };
+        } else if (res?.rank && res.rank > 1) {
+          cells[m.id] = { text: `${res.rank}등`, kind: "rank" };
+        } else {
+          cells[m.id] = { text: "", kind: "empty" };
+        }
+      } else if (log.resultType === "winner_only") {
+        if (res?.isWinner) {
+          cells[m.id] = { text: "1등", kind: "first" };
+        } else {
+          cells[m.id] = { text: "", kind: "empty" };
+        }
+      } else {
+        cells[m.id] = { text: "", kind: "empty" };
+      }
+    });
+
+    return {
+      rowId: log.id,
+      gameName,
+      imageUrl: game?.imageUrl,
+      cells,
+    };
+  });
+}
+
+// ── 가로 스냅 다이어리 카드 ──────────────────────────────────
+interface DiaryCardProps {
   record: GatheringRecord;
-  members: { id: string; name: string; color: string }[];
+  members: Member[];
   boardGames: { id: string; name: string; imageUrl?: string; genre?: string }[];
-  isLast: boolean;
-  isOverallFirst?: boolean;
-  isTarget?: boolean;
+  isActive: boolean;
+  isTarget: boolean;
+  onSelect: () => void;
   onEdit: (record: GatheringRecord) => void;
   onPhotoClick: (photos: string[], index: number) => void;
+  cardRef?: (el: HTMLElement | null) => void;
 }
 
-function TimelineCard({ record, members, boardGames, isLast, isOverallFirst, isTarget, onEdit, onPhotoClick }: TimelineCardProps) {
-  const [isOpen, setIsOpen] = useState(!!isOverallFirst || !!isTarget);
-  
-  useEffect(() => {
-    if (isTarget) {
-      setIsOpen(true);
-    }
-  }, [isTarget]);
-
-  // 카드 헤더 날짜: 연도 포함
+function DiaryCard({
+  record,
+  members,
+  boardGames,
+  isActive,
+  isTarget,
+  onSelect,
+  onEdit,
+  onPhotoClick,
+  cardRef,
+}: DiaryCardProps) {
   const { month, day } = formatDate(record.date);
   const dow = getDayOfWeek(record.date);
 
-  // 다중 사진 지원: photoUrls 우선, 없으면 photoUrl fallback
   const photos: string[] = record.photoUrls?.length
     ? record.photoUrls
     : record.photoUrl
     ? [record.photoUrl]
     : [];
 
+  const gridRows = useMemo(
+    () => buildGameGridRows(record.playLogs, members, boardGames),
+    [record.playLogs, members, boardGames]
+  );
+
   return (
-    <div 
+    <article
+      ref={cardRef}
       id={`record-${record.id}`}
-      className={`timeline-item ${isLast ? "timeline-item--last" : ""} ${isTarget ? "timeline-item--target" : ""}`}
+      className={`diary-card ${isActive ? "is-active" : "is-side"} ${
+        isTarget ? "diary-card--target-highlight" : ""
+      }`}
+      onClick={() => {
+        if (!isActive) onSelect();
+      }}
     >
-      {/* ── 리얼 타임라인 축 (왼쪽) ── */}
-      <div className="timeline-axis">
-        <div className="timeline-axis__node">
-          <span className="node-emoji">{record.emoji || "🎲"}</span>
-        </div>
-        <div className="timeline-axis__date">
-          <span className="date-main">{month}.{day}</span>
-          <span className="date-dow">{dow}</span>
-        </div>
-        <div className="timeline-axis__line" />
-      </div>
-
-      {/* ── 오른쪽 카드 ── */}
-      <div className={`timeline-card ${isTarget ? "timeline-card--target-highlight" : ""}`}>
-        {/* 카드 헤더: 게임 수 + 수정버튼 */}
-        <div 
-          className="timeline-card__header"
-          onClick={() => setIsOpen(!isOpen)}
-          style={{ cursor: "pointer", userSelect: "none" }}
-        >
-          <span className="timeline-card__games-count" style={{ display: "inline-flex", alignItems: "center" }}>
-            총 {record.playLogs.length}게임 플레이
-            <span style={{ marginLeft: "4px", display: "inline-flex", alignItems: "center", opacity: 0.6, position: "relative", top: "-1px" }}>
-              {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </span>
-          </span>
-          <button
-            className="timeline-card__edit-btn"
-            onClick={(e) => { e.stopPropagation(); onEdit(record); }}
-            title="기록 수정"
-            aria-label="기록 수정"
-          >
-            <Edit2 size={14} />
-          </button>
-        </div>
-
-        {/* 메모 */}
-        {record.memo && (
-          <p className="timeline-card__memo">{record.memo}</p>
-        )}
-
-        {/* 사진 갤러리 */}
-        {photos.length > 0 && (
-          <div className={`timeline-card__photos timeline-card__photos--${photos.length}`}>
-            {photos.map((url, i) => (
-              <div
-                key={i}
-                className="timeline-card__photo-wrap"
-                onClick={(e) => { e.stopPropagation(); onPhotoClick(photos, i); }}
-              >
-                <img src={url} alt={`모임 인증샷 ${i + 1}`} loading="lazy" />
-                <div className="timeline-card__photo-overlay">
-                  <span>🔍</span>
-                </div>
-              </div>
-            ))}
+      {/* 1. 카드 상단 헤더 */}
+      <div className="diary-card__header">
+        <div className="diary-card__date-group">
+          <div className="diary-card__emoji">
+            <span>{record.emoji || "🎲"}</span>
           </div>
-        )}
-
-        {/* 컴팩트 리스트 형태의 게임 로그 목록 */}
-        {isOpen && (
-          <div className="timeline-card__logs">
-          {record.playLogs.map((log, idx) => {
-            const game = boardGames.find((g) => g.id === log.gameId);
-            const winners = getWinners(log, members);
-            
-            let participantIds = log.participatingMembers || log.results.map(r => r.memberId);
-            if (!participantIds || participantIds.length === 0) {
-              participantIds = members.map(m => m.id);
-            }
-
-            return (
-              <div key={log.id} className="log-row">
-                <span className="log-row__index">{idx + 1}</span>
-                
-                <div className="log-row__thumb">
-                  {game?.imageUrl ? (
-                    <img src={game.imageUrl} alt={game.name} loading="lazy" />
-                  ) : (
-                    <span>🎲</span>
-                  )}
-                </div>
-
-                <div className="log-row__info">
-                  <div className="log-row__game-title">
-                    <span className="name">{game?.name || "알 수 없는 게임"}</span>
-                    <span className="duration">{log.durationMinutes}분</span>
-                  </div>
-                  
-                  <div className="log-row__result">
-                    {log.resultType === "no_result" || (winners.length === 0 && game?.genre === "협력") ? (
-                      <span className="no-result">🤝 {game?.genre === "협력" ? "협력 게임" : "친선 (승패 없음)"}</span>
-                    ) : winners.length > 0 ? (
-                      <div className="winners">
-                        {winners.map((w) => (
-                          <div key={w.id} className="winner-badge" data-color={w.color}>
-                            <span className="crown">👑</span>
-                            <span className="winner-name">{w.name} 승리</span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="no-result">결과 미상</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          <div className="diary-card__title-box">
+            <div className="diary-card__date-row">
+              <h2 className="diary-card__date">
+                {month}월 {day}일
+              </h2>
+              <span className="diary-card__dow">{dow}요일</span>
+            </div>
+            <span className="diary-card__summary">
+              총 {record.playLogs.length}판 플레이
+            </span>
+          </div>
         </div>
-        )}
+
+        <button
+          type="button"
+          className="diary-card__edit-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit(record);
+          }}
+          title="기록 수정"
+          aria-label="기록 수정"
+        >
+          <Edit2 size={15} strokeWidth={1.8} />
+        </button>
       </div>
-    </div>
+
+      {/* 2. 사진 갤러리 (1~3장 콜라주) */}
+      {photos.length > 0 && (
+        <div className={`diary-card__photos diary-card__photos--${photos.length}`}>
+          {photos.map((url, i) => (
+            <div
+              key={i}
+              className="diary-card__photo-wrap"
+              onClick={(e) => {
+                e.stopPropagation();
+                onPhotoClick(photos, i);
+              }}
+            >
+              <img src={url} alt={`모임 인증샷 ${i + 1}`} loading="lazy" />
+              <div className="diary-card__photo-overlay">
+                <span>🔍</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 3. 한 줄 메모 */}
+      {record.memo && <p className="diary-card__memo">{record.memo}</p>}
+
+      {/* 4. 4인 고정 게임 결과 매트릭스 표 (각 판 별개 Row) */}
+      {gridRows.length > 0 && (
+        <div className="diary-card__logs">
+          <div className="result-matrix">
+            <div className="result-matrix__head">
+              <div className="rm-game-col rm-head-label">게임</div>
+              {members.map((m) => (
+                <div key={m.id} className="rm-member-col">
+                  <span className="rm-member-dot" data-color={m.color} />
+                  <span className="rm-member-name">{m.name}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="result-matrix__body">
+              {gridRows.map((row) => (
+                <div key={row.rowId} className="result-matrix__row">
+                  <div className="rm-game-col">
+                    <div className="rm-game-thumb">
+                      {row.imageUrl ? (
+                        <img
+                          src={row.imageUrl}
+                          alt={row.gameName}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span>🎲</span>
+                      )}
+                    </div>
+                    <div className="rm-game-text">
+                      <span className="rm-game-name">{row.gameName}</span>
+                    </div>
+                  </div>
+
+                  {members.map((m) => {
+                    const cell = row.cells[m.id] || {
+                      text: "",
+                      kind: "empty",
+                    };
+                    return (
+                      <div key={m.id} className="rm-cell">
+                        {cell.kind === "first" && (
+                          <span
+                            className="rm-badge rm-badge--first"
+                            data-color={m.color}
+                          >
+                            {cell.text}
+                          </span>
+                        )}
+                        {cell.kind === "rank" && (
+                          <span className="rm-badge rm-badge--rank">
+                            {cell.text}
+                          </span>
+                        )}
+                        {cell.kind === "coop" && (
+                          <span className="rm-badge rm-badge--coop">
+                            {cell.text}
+                          </span>
+                        )}
+                        {cell.kind === "empty" && (
+                          <span className="rm-empty" aria-hidden="true" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </article>
   );
 }
 
-// ── 라이트박스 ────────────────────────────────────────────────
+// ── 라이트박스 (document.body 포털 렌더링으로 상단 헤더 가림 완벽 차단) ──
 interface LightboxProps {
   photos: string[];
   initialIndex: number;
@@ -292,36 +429,70 @@ function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className="photo-lightbox" onClick={onClose}>
-      <button className="lightbox-close" onClick={onClose} aria-label="닫기">
-        <X size={24} />
+      <button
+        type="button"
+        className="lightbox-close"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose();
+        }}
+        aria-label="사진 닫기"
+      >
+        <X size={20} strokeWidth={2.2} />
       </button>
 
       <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
-        <img src={photos[current]} alt={`사진 ${current + 1}`} className="lightbox-img" />
+        <img
+          src={photos[current]}
+          alt={`사진 ${current + 1}`}
+          className="lightbox-img"
+        />
       </div>
 
       {photos.length > 1 && (
         <>
-          <button className="lightbox-nav lightbox-nav--prev" onClick={(e) => { e.stopPropagation(); prev(); }}>
-            <ChevronLeft size={28} />
+          <button
+            type="button"
+            className="lightbox-nav lightbox-nav--prev"
+            onClick={(e) => {
+              e.stopPropagation();
+              prev();
+            }}
+            aria-label="이전 사진"
+          >
+            <ChevronLeft size={24} strokeWidth={2.1} />
           </button>
-          <button className="lightbox-nav lightbox-nav--next" onClick={(e) => { e.stopPropagation(); next(); }}>
-            <ChevronRight size={28} />
+          <button
+            type="button"
+            className="lightbox-nav lightbox-nav--next"
+            onClick={(e) => {
+              e.stopPropagation();
+              next();
+            }}
+            aria-label="다음 사진"
+          >
+            <ChevronRight size={24} strokeWidth={2.1} />
           </button>
           <div className="lightbox-dots">
             {photos.map((_, i) => (
               <span
                 key={i}
-                className={`lightbox-dot ${i === current ? "lightbox-dot--active" : ""}`}
-                onClick={(e) => { e.stopPropagation(); setCurrent(i); }}
+                className={`lightbox-dot ${
+                  i === current ? "lightbox-dot--active" : ""
+                }`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setCurrent(i);
+                }}
               />
             ))}
           </div>
         </>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -336,21 +507,82 @@ export default function Archive() {
     boardGames: BOARD_GAMES,
   } = useStore();
 
-  // 연도 탭 목록 — 실제 기록 있는 연도만, 항상 오름차순
   const years = useMemo(() => {
     return Array.from(
       new Set(GATHERING_RECORDS.map((rec) => rec.date.split("-")[0]))
     ).sort((a, b) => a.localeCompare(b));
   }, [GATHERING_RECORDS]);
 
-  const [selectedYear, setSelectedYear] = useState(years[years.length - 1] || "");
-  // 진입 시 가장 최신 모임 월을 자동 활성화
-  const latestMonth = GATHERING_RECORDS.length > 0
-    ? [...GATHERING_RECORDS].sort((a, b) => b.date.localeCompare(a.date))[0].date.slice(0, 7)
-    : null;
-  const [activeMonth, setActiveMonth] = useState<string | null>(latestMonth);
-  const [editingRecord, setEditingRecord] = useState<GatheringRecord | null>(null);
-  const [lightbox, setLightbox] = useState<{ photos: string[]; index: number } | null>(null);
+  const [selectedYear, setSelectedYear] = useState<string>(() => {
+    if (targetId) {
+      const found = GATHERING_RECORDS.find((r) => r.id === targetId);
+      if (found) return found.date.split("-")[0];
+    }
+    return years[years.length - 1] || "";
+  });
+
+  // 상단 월별 바(1월 -> 12월)와 방향이 일치하도록 시간 오름차순(좌=과거, 우=최신) 정렬
+  const chronologicalRecords = useMemo(() => {
+    return GATHERING_RECORDS.filter((rec) =>
+      rec.date.startsWith(selectedYear)
+    ).sort((a, b) => {
+      const cmp = a.date.localeCompare(b.date);
+      return cmp !== 0 ? cmp : a.id.localeCompare(b.id);
+    });
+  }, [GATHERING_RECORDS, selectedYear]);
+
+  const [activeIndex, setActiveIndex] = useState<number>(() =>
+    Math.max(0, chronologicalRecords.length - 1)
+  );
+  const [activeCardHeight, setActiveCardHeight] = useState<number | null>(null);
+  const [editingRecord, setEditingRecord] = useState<GatheringRecord | null>(
+    null
+  );
+  const [lightbox, setLightbox] = useState<{
+    photos: string[];
+    index: number;
+  } | null>(null);
+
+  const trackRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const cardElRefs = useRef<(HTMLElement | null)[]>([]);
+  const isProgrammaticScrollRef = useRef(false);
+  const programmaticTimerRef = useRef<number | null>(null);
+  const dragStateRef = useRef<{
+    isDown: boolean;
+    startX: number;
+    scrollLeft: number;
+    moved: boolean;
+  }>({ isDown: false, startX: 0, scrollLeft: 0, moved: false });
+
+  const scrollToCardIndex = useCallback(
+    (index: number, behavior: ScrollBehavior = "smooth") => {
+      const track = trackRef.current;
+      const slide = slideRefs.current[index];
+      if (!track || !slide) return;
+
+      const targetLeft =
+        slide.offsetLeft - track.clientWidth / 2 + slide.offsetWidth / 2;
+
+      if (programmaticTimerRef.current) {
+        window.clearTimeout(programmaticTimerRef.current);
+      }
+
+      if (behavior === "smooth") {
+        isProgrammaticScrollRef.current = true;
+        track.scrollTo({ left: targetLeft, behavior: "smooth" });
+        programmaticTimerRef.current = window.setTimeout(() => {
+          isProgrammaticScrollRef.current = false;
+        }, 420);
+      } else {
+        isProgrammaticScrollRef.current = false;
+        track.scrollLeft = targetLeft;
+      }
+
+      setActiveIndex(index);
+    },
+    []
+  );
 
   useEffect(() => {
     if (years.length > 0 && (!selectedYear || !years.includes(selectedYear))) {
@@ -358,172 +590,373 @@ export default function Archive() {
     }
   }, [years, selectedYear]);
 
-  // 딥링크 targetId가 포함되어 넘어왔을 경우 처리
   useEffect(() => {
     if (!targetId || GATHERING_RECORDS.length === 0) return;
     const targetRec = GATHERING_RECORDS.find((rec) => rec.id === targetId);
     if (targetRec) {
       const year = targetRec.date.split("-")[0];
-      const monthKey = targetRec.date.slice(0, 7);
-      setSelectedYear(year);
-      setActiveMonth(monthKey);
-
-      const timer = setTimeout(() => {
-        const el = document.getElementById(`record-${targetId}`);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      }, 300);
-      return () => clearTimeout(timer);
+      if (year !== selectedYear) {
+        setSelectedYear(year);
+      }
     }
   }, [targetId, GATHERING_RECORDS]);
 
-  const filteredRecords = useMemo(() => {
-    return GATHERING_RECORDS.filter((rec) =>
-      rec.date.startsWith(selectedYear)
-    ).sort((a, b) => b.date.localeCompare(a.date));
-  }, [GATHERING_RECORDS, selectedYear]);
+  useLayoutEffect(() => {
+    if (chronologicalRecords.length === 0) {
+      setActiveIndex(0);
+      return;
+    }
 
-  const monthRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    let initialIdx = chronologicalRecords.length - 1;
+    if (targetId) {
+      const foundIdx = chronologicalRecords.findIndex((r) => r.id === targetId);
+      if (foundIdx >= 0) {
+        initialIdx = foundIdx;
+      }
+    }
 
-  const handleMonthClick = (month: string) => {
-    setActiveMonth(month);
-    const el = monthRefs.current[month];
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveIndex(initialIdx);
+    const raf = requestAnimationFrame(() => {
+      scrollToCardIndex(initialIdx, "auto");
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [selectedYear, chronologicalRecords.length, targetId, scrollToCardIndex]);
+
+  const safeActiveIndex = Math.min(
+    Math.max(0, activeIndex),
+    Math.max(0, chronologicalRecords.length - 1)
+  );
+  const activeRecord = chronologicalRecords[safeActiveIndex] || null;
+  const activeMonth = activeRecord ? activeRecord.date.slice(0, 7) : null;
+
+  // 현재 활성화된 카드의 실제 높이를 추적해 하단 페이지네이션이 짧은 카드 밑에도 딱 붙도록 정렬
+  useEffect(() => {
+    const activeCardEl = cardElRefs.current[safeActiveIndex];
+    if (!activeCardEl) {
+      setActiveCardHeight(null);
+      return;
+    }
+
+    const updateHeight = () => {
+      setActiveCardHeight(activeCardEl.offsetHeight);
+    };
+
+    updateHeight();
+
+    const observer = new ResizeObserver(() => {
+      updateHeight();
+    });
+    observer.observe(activeCardEl);
+
+    return () => observer.disconnect();
+  }, [safeActiveIndex, chronologicalRecords]);
+
+  // 현재 활성 월에 속한 모임들 (월 2회 이상 모임 시 날짜 빠른 스위치 제공)
+  const sameMonthEntries = useMemo(() => {
+    if (!activeMonth) return [];
+    const list: { index: number; record: GatheringRecord }[] = [];
+    chronologicalRecords.forEach((rec, idx) => {
+      if (rec.date.startsWith(activeMonth)) {
+        list.push({ index: idx, record: rec });
+      }
+    });
+    return list;
+  }, [chronologicalRecords, activeMonth]);
+
+  const rafScrollRef = useRef<number | null>(null);
+  const handleTrackScroll = () => {
+    if (isProgrammaticScrollRef.current) return;
+    if (rafScrollRef.current) cancelAnimationFrame(rafScrollRef.current);
+
+    rafScrollRef.current = requestAnimationFrame(() => {
+      const track = trackRef.current;
+      if (!track || chronologicalRecords.length === 0) return;
+
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let closestIdx = 0;
+      let minDist = Infinity;
+
+      slideRefs.current.forEach((el, idx) => {
+        if (!el || idx >= chronologicalRecords.length) return;
+        const elCenter = el.offsetLeft + el.offsetWidth / 2;
+        const dist = Math.abs(center - elCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+
+      setActiveIndex((prev) => (prev !== closestIdx ? closestIdx : prev));
+    });
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const track = trackRef.current;
+    if (!track) return;
+    dragStateRef.current = {
+      isDown: true,
+      startX: e.pageX - track.offsetLeft,
+      scrollLeft: track.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    const track = trackRef.current;
+    if (!state.isDown || !track) return;
+    const x = e.pageX - track.offsetLeft;
+    const walk = x - state.startX;
+    if (Math.abs(walk) > 6) {
+      state.moved = true;
+      track.classList.add("is-dragging");
+      track.scrollLeft = state.scrollLeft - walk;
     }
   };
 
-  const groupedByMonth = useMemo(() => {
-    const groups: { month: string; label: string; records: GatheringRecord[] }[] = [];
-    const monthMap = new Map<string, GatheringRecord[]>();
-
-    filteredRecords.forEach((rec) => {
-      const key = rec.date.slice(0, 7);
-      if (!monthMap.has(key)) monthMap.set(key, []);
-      monthMap.get(key)!.push(rec);
-    });
-
-    monthMap.forEach((recs, key) => {
-      const [, month] = key.split("-");
-      groups.push({
-        month: key,
-        label: `${parseInt(month, 10)}월`,
-        records: recs,
-      });
-    });
-
-    return groups.sort((a, b) => b.month.localeCompare(a.month));
-  }, [filteredRecords]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const month = entry.target.getAttribute("data-month");
-            if (month) setActiveMonth(month);
+  const handleMouseUpOrLeave = () => {
+    const state = dragStateRef.current;
+    const track = trackRef.current;
+    if (!state.isDown) return;
+    state.isDown = false;
+    if (track) {
+      track.classList.remove("is-dragging");
+      if (state.moved) {
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let closestIdx = safeActiveIndex;
+        let minDist = Infinity;
+        slideRefs.current.forEach((el, idx) => {
+          if (!el || idx >= chronologicalRecords.length) return;
+          const dist = Math.abs(center - (el.offsetLeft + el.offsetWidth / 2));
+          if (dist < minDist) {
+            minDist = dist;
+            closestIdx = idx;
           }
         });
-      },
-      { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
-    );
+        scrollToCardIndex(closestIdx, "smooth");
+      }
+    }
+  };
 
-    Object.entries(monthRefs.current).forEach(([, el]) => {
-      if (el) observer.observe(el);
+  const handleMonthClick = (monthKey: string) => {
+    const matchingIndices: number[] = [];
+    chronologicalRecords.forEach((rec, idx) => {
+      if (rec.date.startsWith(monthKey)) matchingIndices.push(idx);
     });
+    if (matchingIndices.length === 0) return;
 
-    return () => observer.disconnect();
-  }, [groupedByMonth]);
+    const currentPosInMonth = matchingIndices.indexOf(safeActiveIndex);
+    const nextIdx =
+      currentPosInMonth >= 0
+        ? matchingIndices[(currentPosInMonth + 1) % matchingIndices.length]
+        : matchingIndices[matchingIndices.length - 1];
+
+    scrollToCardIndex(nextIdx, "smooth");
+  };
 
   return (
     <PageTransition>
       <div className="archive-container">
-      <h1 className="page-title">게임 다이어리</h1>
+        <div className="archive-top-row">
+          <h1 className="page-title">게임 다이어리</h1>
 
-      {/* ── 연도 탭: 2개 이상 연도일 때만 표시 ── */}
-      {years.length > 1 && (
-        <div className="year-tabs">
-          {years.map((year) => (
-            <button
-              key={year}
-              className={`year-tab ${selectedYear === year ? "active" : ""}`}
-              onClick={() => {
-                setSelectedYear(year);
-                setActiveMonth(null);
-              }}
-            >
-              {year}
-            </button>
-          ))}
+          {years.length > 1 && (
+            <div className="year-tabs">
+              {years.map((year) => (
+                <button
+                  key={year}
+                  type="button"
+                  className={`year-tab ${selectedYear === year ? "active" : ""}`}
+                  onClick={() => setSelectedYear(year)}
+                >
+                  {year}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      )}
 
-      {filteredRecords.length === 0 ? (
-        <div className="archive-empty">
-          <span className="archive-empty__icon">🎲</span>
-          <p>아직 기록이 없어요</p>
-          <p className="archive-empty__sub">첫 모임을 기록해보세요!</p>
-        </div>
-      ) : (
-        <>
-          {/* ── 월별 히트맵 ── */}
-          <MonthHeatmap
-            records={GATHERING_RECORDS}
-            selectedYear={selectedYear}
-            activeMonth={activeMonth}
-            onMonthClick={handleMonthClick}
-          />
+        {chronologicalRecords.length === 0 ? (
+          <div className="archive-empty">
+            <span className="archive-empty__icon">🎲</span>
+            <p>아직 기록이 없어요</p>
+            <p className="archive-empty__sub">첫 모임을 기록해보세요!</p>
+          </div>
+        ) : (
+          <>
+            {/* 1. 상단 가로 월별 스크롤러 (다회차 진행 도트 연동) */}
+            <MonthHeatmap
+              chronologicalRecords={chronologicalRecords}
+              selectedYear={selectedYear}
+              activeMonth={activeMonth}
+              activeRecordId={activeRecord?.id ?? null}
+              onMonthClick={handleMonthClick}
+            />
 
-          {/* ── 타임라인 피드 ── */}
-          <div className="timeline-feed">
-            {groupedByMonth.map((group, groupIndex) => (
-              <div
-                key={group.month}
-                className="timeline-month-group"
-                data-month={group.month}
-                ref={(el) => { monthRefs.current[group.month] = el; }}
-              >
-                <div className="timeline-month-label">
-                  <span>{group.label}</span>
+            {/* 2. 카드 데크 상단 툴바 (월 2회 이상 시 날짜 서브 탭 자동 노출) */}
+            <div className="diary-deck-toolbar">
+              <div className="diary-deck-toolbar__status">
+                <span className="status-month">
+                  {activeRecord
+                    ? `${formatDate(activeRecord.date).month}월`
+                    : ""}
+                </span>
+
+                {sameMonthEntries.length >= 2 ? (
+                  <div
+                    className="month-sub-pills"
+                    role="tablist"
+                    aria-label="해당 월 모임 날짜 선택"
+                  >
+                    {sameMonthEntries.map(({ index, record }, orderIdx) => {
+                      const { day } = formatDate(record.date);
+                      const isSubActive = index === safeActiveIndex;
+                      return (
+                        <button
+                          key={record.id}
+                          type="button"
+                          className={`month-sub-pill ${
+                            isSubActive ? "is-active" : ""
+                          }`}
+                          onClick={() => scrollToCardIndex(index, "smooth")}
+                        >
+                          {orderIdx + 1}차 · {day}일
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <span className="status-count">
+                    {safeActiveIndex + 1} / {chronologicalRecords.length}
+                  </span>
+                )}
+              </div>
+
+              {chronologicalRecords.length > 1 && (
+                <div className="diary-deck-toolbar__nav">
+                  {sameMonthEntries.length >= 2 && (
+                    <span className="status-count">
+                      {safeActiveIndex + 1} / {chronologicalRecords.length}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="deck-nav-btn"
+                    onClick={() =>
+                      safeActiveIndex > 0 &&
+                      scrollToCardIndex(safeActiveIndex - 1, "smooth")
+                    }
+                    disabled={safeActiveIndex <= 0}
+                    aria-label="이전 모임 기록"
+                  >
+                    <ChevronLeft size={16} strokeWidth={1.9} />
+                  </button>
+                  <button
+                    type="button"
+                    className="deck-nav-btn"
+                    onClick={() =>
+                      safeActiveIndex < chronologicalRecords.length - 1 &&
+                      scrollToCardIndex(safeActiveIndex + 1, "smooth")
+                    }
+                    disabled={
+                      safeActiveIndex >= chronologicalRecords.length - 1
+                    }
+                    aria-label="다음 모임 기록"
+                  >
+                    <ChevronRight size={16} strokeWidth={1.9} />
+                  </button>
                 </div>
+              )}
+            </div>
 
-                {group.records.map((record, idx) => (
-                  <TimelineCard
+            {/* 3. 활성 카드 높이에 맞춰 부드럽게 수축·확장하는 뷰포트 래퍼 */}
+            <div
+              className="diary-carousel-viewport"
+              style={
+                activeCardHeight
+                  ? { height: `${activeCardHeight + 22}px` }
+                  : undefined
+              }
+            >
+              <div
+                className={`diary-carousel-track ${
+                  chronologicalRecords.length === 1 ? "is-single" : ""
+                }`}
+                ref={trackRef}
+                onScroll={handleTrackScroll}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUpOrLeave}
+                onMouseLeave={handleMouseUpOrLeave}
+              >
+                {chronologicalRecords.map((record, idx) => (
+                  <div
                     key={record.id}
-                    record={record}
-                    members={MEMBERS}
-                    boardGames={BOARD_GAMES}
-                    isLast={idx === group.records.length - 1}
-                    isOverallFirst={groupIndex === 0 && idx === 0}
-                    isTarget={record.id === targetId}
-                    onEdit={setEditingRecord}
-                    onPhotoClick={(photos, index) => setLightbox({ photos, index })}
+                    className="diary-slide"
+                    ref={(el) => {
+                      slideRefs.current[idx] = el;
+                    }}
+                  >
+                    <DiaryCard
+                      record={record}
+                      members={MEMBERS}
+                      boardGames={BOARD_GAMES}
+                      isActive={idx === safeActiveIndex}
+                      isTarget={record.id === targetId}
+                      onSelect={() => scrollToCardIndex(idx, "smooth")}
+                      onEdit={setEditingRecord}
+                      onPhotoClick={(photos, index) =>
+                        setLightbox({ photos, index })
+                      }
+                      cardRef={(el) => {
+                        cardElRefs.current[idx] = el;
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 4. 현재 카드 바로 아래에 정렬되는 미니 페이지네이션 */}
+            {chronologicalRecords.length > 1 && (
+              <div
+                className="diary-pagination"
+                role="tablist"
+                aria-label="모임 순서 이동"
+              >
+                {chronologicalRecords.map((rec, idx) => (
+                  <button
+                    key={rec.id}
+                    type="button"
+                    className={`diary-dot ${
+                      idx === safeActiveIndex ? "is-active" : ""
+                    }`}
+                    onClick={() => scrollToCardIndex(idx, "smooth")}
+                    aria-label={`${rec.date} 모임으로 이동`}
                   />
                 ))}
               </div>
-            ))}
-          </div>
-        </>
-      )}
+            )}
+          </>
+        )}
 
-      {/* ── 수정 모달 ── */}
-      {editingRecord && (
-        <RecordRegistrationModal
-          isOpen={true}
-          onClose={() => setEditingRecord(null)}
-          editRecord={editingRecord}
-        />
-      )}
+        {/* 수정 모달 */}
+        {editingRecord && (
+          <RecordRegistrationModal
+            isOpen={true}
+            onClose={() => setEditingRecord(null)}
+            editRecord={editingRecord}
+          />
+        )}
 
-      {/* ── 라이트박스 ── */}
-      {lightbox && (
-        <Lightbox
-          photos={lightbox.photos}
-          initialIndex={lightbox.index}
-          onClose={() => setLightbox(null)}
-        />
-      )}
+        {/* 사진 라이트박스 (포털 렌더링) */}
+        {lightbox && (
+          <Lightbox
+            photos={lightbox.photos}
+            initialIndex={lightbox.index}
+            onClose={() => setLightbox(null)}
+          />
+        )}
       </div>
     </PageTransition>
   );

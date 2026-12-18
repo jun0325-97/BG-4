@@ -1,7 +1,9 @@
 // src/pages/MyPage/components/MyPageCardDeck.scss
 // 🃏 마이페이지 상단 올인원 홀로그램 글래스 카드덱 스타일
 
-$font-num: "Montserrat", "Paperlogy", sans-serif;
+@use "../../../styles/variables" as *;
+
+$font-num: "Plus Jakarta Sans", "Pretendard Variable", sans-serif;
 $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
 .mypage-card-deck {
@@ -22,56 +24,53 @@ $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   .deck-tag {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.65rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #a1a1aa;
-    text-transform: uppercase;
-
-    .deck-sparkle {
-      color: #ffb433;
-    }
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: $color-ink;
   }
 
   // 1위~4위 순서 미니 탭
   .deck-tabs {
     display: flex;
     align-items: center;
-    gap: 4px;
-    background: rgba(0, 0, 0, 0.04);
-    padding: 3px;
-    border-radius: 99px;
+    gap: 3px;
+    background: #ffffff;
+    padding: 3.5px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
   }
 
   .deck-tab {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    padding: 4px 8px;
+    padding: 4px 9px;
     border: none;
     background: transparent;
-    border-radius: 99px;
+    border-radius: 999px;
     font-family: inherit;
     font-size: 0.72rem;
-    font-weight: 700;
-    color: #71717a;
+    font-weight: 600;
+    color: $color-text-sub;
     cursor: pointer;
     transition: all 0.2s $ease-spring;
 
     .tab-rank-num {
       font-size: 0.62rem;
-      font-weight: 800;
-      color: #a1a1aa;
+      font-weight: 700;
+      color: $color-text-muted;
     }
 
     &.active {
-      background: #ffffff;
-      color: #18181b;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+      background: $color-ink;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(22, 23, 27, 0.16);
 
       .tab-rank-num {
-        color: var(--active-color, #fd5a46);
+        color: rgba(255, 255, 255, 0.72);
       }
     }
 
@@ -182,15 +181,15 @@ $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 
-  // 👑 1위 카드 전용 프리미엄 골드 보더
+  // 1위 카드 전용 은은한 샴페인 골드 보더
   &.is-rank1 {
-    border: 2px solid #eab308;
+    border: 1.5px solid rgba(229, 178, 42, 0.55);
     box-shadow:
-      0 16px 38px -8px rgba(234, 179, 8, 0.35),
-      0 4px 12px rgba(0, 0, 0, 0.04);
+      0 16px 38px -10px rgba(229, 178, 42, 0.24),
+      0 4px 12px rgba(15, 23, 42, 0.04);
 
     .deck-card__holo-foil {
-      opacity: 0.18;
+      opacity: 0.09;
     }
   }
 
@@ -211,7 +210,7 @@ $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
       rgba(255, 120, 120, 0.25) 36%
     );
     background-size: 200% 200%;
-    opacity: 0.12;
+    opacity: 0.06;
     animation: deck-foil-drift 10s ease-in-out infinite alternate;
   }
 
@@ -341,10 +340,10 @@ $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     margin-bottom: 0.55rem;
 
     .member-name {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #18181b;
-      letter-spacing: -0.04em;
+      font-size: 1.28rem;
+      font-weight: 600;
+      color: $color-ink;
+      letter-spacing: -0.03em;
       margin: 0;
     }
 
@@ -355,18 +354,18 @@ $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
       .win-label {
         font-family: $font-num;
-        font-size: 0.62rem;
-        font-weight: 800;
-        letter-spacing: 0.05em;
-        color: var(--card-c);
+        font-size: 0.6rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: $color-text-muted;
       }
 
       .win-rate {
         font-family: $font-num;
-        font-size: 1.45rem;
-        font-weight: 800;
-        color: #18181b;
-        letter-spacing: -0.04em;
+        font-size: 1.38rem;
+        font-weight: 700;
+        color: $color-ink;
+        letter-spacing: -0.035em;
         font-variant-numeric: tabular-nums;
       }
     }
@@ -566,16 +565,16 @@ $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
       gap: 2px;
 
       .label {
-        font-size: 0.64rem;
-        font-weight: 700;
-        color: #71717a;
+        font-size: 0.63rem;
+        font-weight: 500;
+        color: $color-text-sub;
       }
 
       .val {
         font-family: $font-num;
-        font-size: 0.95rem;
-        font-weight: 800;
-        color: #18181b;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: $color-ink;
         font-variant-numeric: tabular-nums;
 
         &.highlight {
@@ -596,22 +595,16 @@ $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-// ── 하단 스와이프 안내 힌트 ──────────────────────────────────
-.deck-swipe-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #a1a1aa;
-  margin-top: 0.15rem;
-
-  .hint-arrow {
-    font-size: 0.75rem;
-    color: #c4c4c8;
+  .deck-swipe-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.66rem;
+    font-weight: 500;
+    color: $color-text-muted;
+    margin-top: 0.1rem;
   }
-}
 
 // ── 부드러운 애니메이션 키프레임 ──────────────────────────────
 @keyframes deck-card-float {

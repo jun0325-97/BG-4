@@ -1,54 +1,84 @@
-// 1. 레트로 팝 멤버 고유 색상
-$color-red: #fd5a46; // 코랄 레드
-$color-blue: #058cd7; // 레트로 블루
-$color-green: #00995e; // 에메랄드 그린
-$color-yellow: #ffc567; // 골든 오렌지 옐로우
-$color-pink: #fb7da8; // 레트로 핑크 
-$color-purple: #552cb7; // 레트로 퍼플 
+// src/styles/_variables.scss
 
-// 2. 공통 UI 색상 
-$color-background: #f7f5f1;
-$color-grid-line: rgba(180, 140, 80, 0.18);
+// 1. 크루 멤버 시그니처 컬러 (세련된 모던 채도)
+$color-red: #f05643;
+$color-blue: #257bf4;
+$color-green: #12a167;
+$color-yellow: #eb9e18;
+$color-pink: #f472b6;
+$color-purple: #6d4aff;
+
+// 2. 소프트 파스텔 틴트 토큰 (레퍼런스 벤토 서피스용)
+$tint-red-bg: #fff2ef;
+$tint-red-text: #c83a29;
+
+$tint-blue-bg: #edf4ff;
+$tint-blue-text: #1b5fd1;
+
+$tint-green-bg: #eaf8f1;
+$tint-green-text: #0e7a4d;
+
+$tint-yellow-bg: #fff7e4;
+$tint-yellow-text: #a56806;
+
+$tint-lavender-bg: #f2effd;
+$tint-lavender-text: #5639cc;
+
+// 3. 글로벌 뉴트럴 & 서피스 팔레트 (에디토리얼 소프트 톤)
+$color-ink: #16171b; // 레퍼런스의 시그니처 차콜/블랙 액티브 필
+$color-background: #f4f4f6; // 따뜻한 알라바스터/펄 오프화이트 캔버스
+$color-surface-subtle: #f6f7f9;
+$color-grid-line: rgba(15, 23, 42, 0.03);
 $color-card-bg: #ffffff;
-$color-text-main: #1a1a1a;
-$color-text-sub: #636161;
-$color-border: #e4e5e9;
+$color-text-main: #16171b;
+$color-text-sub: #71757f;
+$color-text-muted: #9ca0ab;
+$color-border: #e7e8ec;
 
-// 3. 반응형 중단점
+// 4. 반응형 중단점
 $breakpoint-mobile: 768px;
 
-// 4. 믹스인 
 @mixin mobile {
   @media (max-width: #{$breakpoint-mobile}) {
     @content;
   }
 }
 
-// 🌟 5. 모던 애플 스타일 믹스인 (이전 retro-* 이름 유지)
+// 5. 소프트 벤토 카드 & 인터랙션 믹스인 (기존 믹스인 이름 호환 유지)
 @mixin retro-border {
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.045);
+  border-radius: 22px;
 }
 
 @mixin retro-shadow {
-  box-shadow: 
-    0 2px 10px rgba(0, 0, 0, 0.02),
-    0 16px 32px rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.025),
+    0 10px 28px rgba(15, 23, 42, 0.035);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 
   &:active {
-    transform: scale(0.97);
-    box-shadow: 
-      0 2px 4px -1px rgba(0, 0, 0, 0.02),
-      0 4px 6px -2px rgba(0, 0, 0, 0.03);
+    transform: scale(0.98);
   }
+}
+
+@mixin bento-card($radius: 26px) {
+  background: $color-card-bg;
+  border-radius: $radius;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.02),
+    0 12px 32px rgba(15, 23, 42, 0.035);
 }
 
 @mixin retro-window-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0.6rem 0.85rem;
-  background-color: $color-card-bg;
-  border-bottom: 1.5px solid $color-border;
+  gap: 8px;
+  padding: 0.9rem 1.15rem;
+  background-color: rgba(244, 244, 246, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
 }

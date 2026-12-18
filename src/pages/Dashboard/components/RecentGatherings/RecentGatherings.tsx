@@ -96,7 +96,7 @@ export default function RecentGatherings() {
                     </div>
                   </div>
                   <div className="hover-arrow">
-                    <ArrowUpRight size={18} />
+                    <ArrowUpRight size={15} strokeWidth={1.8} />
                   </div>
                 </div>
 

@@ -63,15 +63,15 @@ export default function Dashboard() {
           </section>
         )}
 
-        {/* 📊 크루 통계 슬라이더 */}
+        {/* 📊 크루 통계 (1행 3열 고정 벤토 그리드) */}
         <section className="stats-section">
           <CrewStats />
         </section>
 
         {/* 📅 최근 모임 기록 */}
-        <div style={{ padding: "0 1rem" }}>
+        <section className="gatherings-section">
           <RecentGatherings />
-        </div>
+        </section>
 
         {/* 👥 멤버 카드 (선택한 시즌 필터와 순위 동기화) */}
         <section className="member-section">

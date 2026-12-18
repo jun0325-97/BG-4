@@ -91,9 +91,9 @@ export default function QuickPlayLogModal({ isOpen, onClose }: Props) {
       <div className="quick-modal-overlay" onClick={onClose}>
         <div className="quick-modal" onClick={(e) => e.stopPropagation()}>
           <div className="quick-modal-header">
-            <span className="quick-modal-title">🏆 게임 결과 추가</span>
+            <span className="quick-modal-title">게임 결과 추가</span>
             <button className="quick-close-btn" onClick={onClose}>
-              <X size={20} />
+              <X size={18} strokeWidth={1.9} />
             </button>
           </div>
           <div className="quick-modal-body">
@@ -182,9 +182,9 @@ export default function QuickPlayLogModal({ isOpen, onClose }: Props) {
       <div className="quick-modal" onClick={(e) => e.stopPropagation()}>
         {/* 헤더 */}
         <div className="quick-modal-header">
-          <span className="quick-modal-title">🏆 게임 결과 추가</span>
+          <span className="quick-modal-title">게임 결과 추가</span>
           <button className="quick-close-btn" onClick={onClose} aria-label="닫기">
-            <X size={20} />
+            <X size={18} strokeWidth={1.9} />
           </button>
         </div>
 
@@ -307,7 +307,10 @@ export default function QuickPlayLogModal({ isOpen, onClose }: Props) {
                     const res = results.find((r) => r.memberId === member.id);
                     return (
                       <div key={member.id} className="qm-result-row" data-color={member.color}>
-                        <span className="qm-member-name">{member.name}</span>
+                        <div className="qm-member-info">
+                          <span className="qm-member-dot" />
+                          <span className="qm-member-name">{member.name}</span>
+                        </div>
                         {selectedGame.resultType === "winner_only" && (
                           <button
                             type="button"

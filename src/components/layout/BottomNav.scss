@@ -1,72 +1,77 @@
 // src/components/layout/BottomNav.scss
 @use "../../styles/variables" as *;
 
-// ── 마이페이지 멤버 선택 팝업 ────────────────────────────────
+// ── 마이페이지 멤버 선택 플로팅 팝오버 ──────────────────────────
 .mypage-popup {
   position: fixed;
-  bottom: calc(68px + env(safe-area-inset-bottom));
-  right: 12px;
-  width: min(220px, 70vw);
-  background: #ffffff;
-  border: 1.5px solid $color-border;
-  border-radius: 18px 18px 6px 18px;
-  box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.12), 0 8px 20px rgba(0, 0, 0, 0.08);
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(calc(-50% + 44px));
+  width: 204px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  border-radius: 22px;
+  box-shadow:
+    0 16px 38px rgba(15, 23, 42, 0.11),
+    0 2px 8px rgba(15, 23, 42, 0.04);
   z-index: 500;
   overflow: hidden;
-  animation: popup-slide-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  padding: 0.38rem;
+  animation: popup-slide-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes popup-slide-up {
     from {
       opacity: 0;
-      transform: translateY(12px) scale(0.97);
+      transform: translateX(calc(-50% + 44px)) translateY(8px) scale(0.96);
     }
     to {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateX(calc(-50% + 44px)) translateY(0) scale(1);
     }
   }
 
   &__members {
     display: flex;
     flex-direction: column;
-    padding: 0.5rem 0;
+    gap: 2px;
   }
 
   &__member-btn {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1.1rem;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem;
     background: none;
     border: none;
     font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: $color-text-main;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: $color-ink;
     cursor: pointer;
     text-align: left;
-    transition: background 0.15s ease;
-    border-radius: 0;
+    border-radius: 14px;
+    transition: background-color 0.15s ease;
 
     &:hover {
-      background: rgba($color-yellow, 0.18);
+      background: $color-surface-subtle;
     }
 
     &:active {
-      background: rgba($color-yellow, 0.32);
+      background: #eceef2;
     }
 
     .member-dot {
-      width: 14px;
-      height: 14px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
-      border: 1.5px solid rgba(0, 0, 0, 0.08);
 
       &[data-color="red"]    { background: $color-red; }
       &[data-color="blue"]   { background: $color-blue; }
       &[data-color="green"]  { background: $color-green; }
-      &[data-color="yellow"] { background: $color-yellow; border-color: rgba(0,0,0,0.15); }
+      &[data-color="yellow"] { background: $color-yellow; }
       &[data-color="pink"]   { background: $color-pink; }
       &[data-color="purple"] { background: $color-purple; }
     }
@@ -74,23 +79,23 @@
     .member-name {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
     .member-me-badge {
-      font-size: 0.65rem;
-      font-weight: 800;
-      color: #fff;
-      background: $color-blue;
-      padding: 0.1rem 0.35rem;
-      border-radius: 20px;
-      letter-spacing: 0.02em;
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: $color-ink;
+      padding: 1.5px 6px;
+      border-radius: 999px;
     }
   }
 
   &__footer {
-    border-top: 1px solid rgba($color-border, 0.6);
-    padding: 0.5rem 0.8rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.05);
+    margin-top: 0.28rem;
+    padding-top: 0.28rem;
   }
 
   &__logout-btn {
@@ -100,77 +105,93 @@
     background: none;
     border: none;
     font-family: inherit;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #fa5252;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: $color-red;
     cursor: pointer;
-    padding: 0.4rem 0.5rem;
-    border-radius: 8px;
+    padding: 0.48rem 0.8rem;
+    border-radius: 12px;
     width: 100%;
-    transition: background 0.15s ease;
+    transition: background-color 0.15s ease;
 
     &:hover {
-      background: rgba(#fa5252, 0.08);
+      background: $tint-red-bg;
     }
   }
 }
 
-// ── 바텀 탭바 ────────────────────────────────────────────────
+// ── 레퍼런스 Image 4 스타일 컴팩트 플로팅 아일랜드 독 ──────────
 .bottom-nav {
   position: fixed;
-  bottom: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  width: 100%;
-  max-width: 600px;
-  height: calc(64px + env(safe-area-inset-bottom));
-  padding: 0 1rem;
-  padding-bottom: env(safe-area-inset-bottom);
-  
-  // 더 세련된 글래스모피즘
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.03);
-  
+  width: fit-content;
+  height: 60px;
+  padding: 0 7px;
+  gap: 6px;
+
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.09),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+
   display: flex;
   align-items: center;
-  justify-content: space-between; // 좌-중앙-우 배치
+  justify-content: center;
   z-index: 200;
 
   &__group {
     display: flex;
-    flex: 1;
-    justify-content: space-evenly;
+    align-items: center;
+    gap: 6px;
   }
 
   &__tab {
+    position: relative;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 6px;
-    background: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: transparent;
     border: none;
     font-family: inherit;
     cursor: pointer;
     text-decoration: none;
-    color: #94a3b8; // 더 고급스러운 그레이
-    transition: color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    min-width: 56px;
+    color: #8b909c;
+    transition:
+      background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.2s ease,
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-tap-highlight-color: transparent;
 
     span {
-      font-size: 0.62rem;
-      font-weight: 600;
-      line-height: 1;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
       white-space: nowrap;
-      letter-spacing: -0.01em;
+      border: 0;
+    }
+
+    &:hover:not(.active) {
+      color: $color-ink;
+      background: rgba(15, 23, 42, 0.04);
     }
 
     &.active {
-      color: #0f172a; // 거의 블랙에 가까운 네이비
+      background: $color-ink;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 23, 27, 0.18);
     }
 
     &:active {
@@ -178,44 +199,35 @@
     }
   }
 
-  // 중앙 FAB 래퍼
   &__fab-wrapper {
     flex-shrink: 0;
-    margin: 0 0.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    top: -4px; // 아주 살짝 위로 띄워 입체감
   }
 
-  // 중앙 FAB 버튼
   &__fab {
-    width: 52px;
-    height: 52px;
-    border-radius: 26px;
-    background: linear-gradient(135deg, #334155, #0f172a);
-    color: #fff;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffe2d6 0%, #ffd0be 100%);
+    color: $color-ink;
     border: none;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 
-      0 8px 20px rgba(15, 23, 42, 0.25),
-      inset 0 1px 1px rgba(255, 255, 255, 0.2);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    box-shadow: 0 4px 12px rgba(240, 86, 67, 0.14);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
 
     &:hover {
-      transform: scale(1.05);
-      box-shadow: 
-        0 12px 24px rgba(15, 23, 42, 0.3),
-        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      transform: scale(1.04);
+      box-shadow: 0 6px 16px rgba(240, 86, 67, 0.2);
     }
 
     &:active {
-      transform: scale(0.95);
-      background: linear-gradient(135deg, #1e293b, #0f172a);
+      transform: scale(0.93);
     }
   }
 }

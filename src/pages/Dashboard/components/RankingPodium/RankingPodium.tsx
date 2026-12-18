@@ -106,7 +106,7 @@ export default function RankingPodium({
     <div className="podium-card">
       <div className="podium-card__topbar">
         <div className="podium-card__header">
-          <span className="podium-card__title">🏆 크루 랭킹</span>
+          <span className="podium-card__title">크루 랭킹</span>
           <span className="podium-card__sub">{captionText}</span>
         </div>
 
@@ -190,7 +190,7 @@ export default function RankingPodium({
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                 >
                   <div className="podium-char__rate" data-color={player.color}>
-                    <span className="rate-label">WIN</span>
+                    <span className="rate-dot" />
                     <AnimatedRate
                       value={player.winRate}
                       reducedMotion={shouldReduceMotion}

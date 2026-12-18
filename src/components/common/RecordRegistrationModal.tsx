@@ -318,7 +318,7 @@ export default function RecordRegistrationModal({
       <div className="modal-header">
         <h2 className="modal-title">{isEditMode ? "모임 기록 수정" : "새 모임 기록 추가"}</h2>
         <button className="close-btn" onClick={onClose}>
-          <X size={28} />
+          <X size={18} strokeWidth={1.9} />
         </button>
       </div>
 

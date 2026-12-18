@@ -1,16 +1,11 @@
 @use "../../../../styles/variables" as *;
 
 .rank-history-card {
-  background: #ffffff;
-  border-radius: 24px;
-  padding: 1.15rem 1.1rem 1.05rem;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.02),
-    0 12px 28px rgba(0, 0, 0, 0.035);
+  @include bento-card(26px);
+  padding: 1.2rem 1.15rem 1.1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.8rem;
 }
 
 .rank-history-card__header {
@@ -27,19 +22,19 @@
 }
 
 .rh-title {
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: #1e293b;
-  letter-spacing: -0.02em;
+  font-size: 1rem;
+  font-weight: 600;
+  color: $color-ink;
+  letter-spacing: -0.025em;
   margin: 0;
 }
 
 .rh-season-badge {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #64748b;
-  background: #f1f5f9;
-  padding: 3px 8px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: $color-text-sub;
+  background: $color-surface-subtle;
+  padding: 2.5px 8.5px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -47,8 +42,8 @@
 .rh-metric-toggle {
   display: inline-flex;
   align-items: center;
-  background: #f1f5f9;
-  padding: 2.5px;
+  background: $color-surface-subtle;
+  padding: 3px;
   border-radius: 999px;
 }
 
@@ -57,44 +52,42 @@
   background: transparent;
   font-family: inherit;
   font-size: 0.68rem;
-  font-weight: 700;
-  color: #64748b;
-  padding: 0.24rem 0.58rem;
+  font-weight: 500;
+  color: $color-text-sub;
+  padding: 0.24rem 0.62rem;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 
   &.is-active {
-    background: #ffffff;
-    color: #0f172a;
-    font-weight: 800;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    background: $color-ink;
+    color: #ffffff;
+    font-weight: 600;
   }
 }
 
-// 멤버 스포트라이트 필터 칩
 .rh-member-legend {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
 .rh-legend-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px 4px 8px;
+  gap: 5.5px;
+  padding: 4.5px 10.5px 4.5px 8.5px;
   border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  background: #f8fafc;
+  border: none;
+  background: $color-surface-subtle;
   font-family: inherit;
   font-size: 0.72rem;
-  font-weight: 700;
-  color: #334155;
+  font-weight: 500;
+  color: $color-text-main;
   cursor: pointer;
-  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
   -webkit-tap-highlight-color: transparent;
 
   &:active {
@@ -102,24 +95,19 @@
   }
 
   &.is-dimmed {
-    opacity: 0.42;
+    opacity: 0.4;
   }
 
   &.is-focused {
-    background: #ffffff;
-    font-weight: 800;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-
-    &[data-color="red"] { border-color: rgba($color-red, 0.55); color: $color-red; }
-    &[data-color="blue"] { border-color: rgba($color-blue, 0.55); color: $color-blue; }
-    &[data-color="green"] { border-color: rgba($color-green, 0.55); color: $color-green; }
-    &[data-color="yellow"] { border-color: rgba(#d4a017, 0.6); color: #b88407; }
+    background: $color-ink;
+    color: #ffffff;
+    font-weight: 600;
   }
 }
 
 .rh-legend-dot {
-  width: 7px;
-  height: 7px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -130,7 +118,6 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 
-  // Recharts 기본 포커스 아웃라인 제거
   svg:focus,
   g:focus {
     outline: none;
@@ -138,30 +125,22 @@
 }
 
 .rh-single-notice {
-  background: #f8fafc;
-  border-radius: 14px;
+  background: $color-surface-subtle;
+  border-radius: 16px;
   padding: 0.85rem 0.95rem;
-  border: 1px dashed rgba(148, 163, 184, 0.4);
 
   p {
     margin: 0;
     font-size: 0.76rem;
     line-height: 1.45;
-    color: #475569;
-
-    strong {
-      color: #0f172a;
-      font-weight: 800;
-    }
+    color: $color-text-sub;
   }
 }
 
-// 선택된 모임 회차 상세 스냅샷 패널
 .rh-snapshot-panel {
-  background: #f8fafc;
-  border-radius: 16px;
-  padding: 0.78rem 0.85rem;
-  border: 1px solid rgba(15, 23, 42, 0.05);
+  background: $color-surface-subtle;
+  border-radius: 20px;
+  padding: 0.8rem 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -177,28 +156,35 @@
 .rh-snapshot-date {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .rh-emoji {
-  font-size: 0.95rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
   line-height: 1;
 }
 
 .rh-date-text {
   font-size: 0.8rem;
-  font-weight: 800;
-  color: #1e293b;
+  font-weight: 600;
+  color: $color-ink;
   white-space: nowrap;
 }
 
 .rh-games-pill {
-  font-size: 0.64rem;
-  font-weight: 700;
-  color: #64748b;
-  background: rgba(15, 23, 42, 0.06);
-  padding: 2px 7px;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: $color-text-sub;
+  background: #ffffff;
+  padding: 2px 8px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -206,124 +192,128 @@
 .rh-archive-link {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 2.5px;
   border: none;
   background: #ffffff;
-  color: #334155;
+  color: $color-ink;
   font-family: inherit;
   font-size: 0.7rem;
-  font-weight: 800;
-  padding: 4px 9px;
+  font-weight: 600;
+  padding: 4.5px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
   -webkit-tap-highlight-color: transparent;
 
   &:hover {
-    background: #0f172a;
+    background: $color-ink;
     color: #ffffff;
-    border-color: #0f172a;
-  }
-
-  &:active {
-    transform: scale(0.96);
   }
 }
 
+// 여유롭고 깔끔한 2x2 수평 벤토 타일
 .rh-snapshot-ranks {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
 .rh-snap-item {
   background: #ffffff;
-  border-radius: 12px;
-  padding: 0.45rem 0.5rem;
-  border: 1px solid rgba(15, 23, 42, 0.05);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
-
-  &.is-highlighted {
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
-    &[data-color="red"] { border-color: rgba($color-red, 0.55); }
-    &[data-color="blue"] { border-color: rgba($color-blue, 0.55); }
-    &[data-color="green"] { border-color: rgba($color-green, 0.55); }
-    &[data-color="yellow"] { border-color: rgba(#d4a017, 0.6); }
-  }
-}
-
-.rh-snap-rank-row {
+  border-radius: 13px;
+  padding: 0.48rem 0.65rem;
+  border: 1px solid transparent;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2px;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &.is-highlighted {
+    border-color: rgba(22, 23, 27, 0.22);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+}
+
+.rh-snap-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
 
 .rh-snap-rank {
-  font-size: 0.64rem;
-  font-weight: 800;
-  color: #64748b;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: $color-text-muted;
+  min-width: 20px;
+  font-variant-numeric: tabular-nums;
 
   &.is-first {
-    color: #0f172a;
+    color: $color-ink;
+    font-weight: 700;
   }
 }
 
-.rh-snap-delta {
-  font-size: 0.6rem;
-  font-weight: 800;
-  padding: 1px 4px;
-  border-radius: 6px;
-  line-height: 1.2;
-
-  &.is-up {
-    color: #059669;
-    background: rgba(16, 185, 129, 0.12);
-  }
-
-  &.is-down {
-    color: #e11d48;
-    background: rgba(244, 63, 94, 0.12);
-  }
-}
-
-.rh-snap-member-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 3px;
+.rh-snap-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .rh-snap-name {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: $color-ink;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.rh-snap-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.rh-snap-delta {
+  font-size: 0.6rem;
+  font-weight: 600;
+  padding: 1.5px 5.5px;
+  border-radius: 999px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+
+  &.is-up {
+    color: $tint-green-text;
+    background: $tint-green-bg;
+  }
+
+  &.is-down {
+    color: $tint-red-text;
+    background: $tint-red-bg;
+  }
+}
+
 .rh-snap-rate {
-  font-size: 0.66rem;
-  font-weight: 700;
-  color: #64748b;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: $color-text-sub;
   font-variant-numeric: tabular-nums;
 }
 
 .rh-snapshot-memo {
   margin: 0;
-  font-size: 0.72rem;
-  color: #475569;
+  font-size: 0.73rem;
+  color: $color-text-sub;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding-top: 2px;
+  padding: 1px 2px 0;
 }
