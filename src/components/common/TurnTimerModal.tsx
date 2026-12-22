@@ -1,6 +1,6 @@
 // src/components/common/TurnTimerModal.tsx
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   X,
   Play,
@@ -33,16 +33,21 @@ export default function TurnTimerModal({ isOpen, onClose }: TurnTimerModalProps)
   const [turnRemainingSec, setTurnRemainingSec] = useState<number>(60);
   const [turnNumber, setTurnNumber] = useState<number>(1);
   const [isTimeOut, setIsTimeOut] = useState(false);
+  const wasOpenRef = useRef(false);
 
   // 모달 열릴 때 초기화
   useEffect(() => {
     if (!isOpen) {
+      wasOpenRef.current = false;
       setIsRunning(false);
       return;
     }
-    setTurnRemainingSec(turnLimitSec);
-    setIsTimeOut(false);
-  }, [isOpen]);
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setTurnRemainingSec(turnLimitSec);
+      setIsTimeOut(false);
+    }
+  }, [isOpen, turnLimitSec]);
 
   // ── 턴 타이머 인터벌 ─────────────────────────────────────────
   useEffect(() => {

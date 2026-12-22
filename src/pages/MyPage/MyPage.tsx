@@ -6,8 +6,8 @@ import { Settings, ChevronRight } from "lucide-react";
 import {
   Radar,
   RadarChart,
-  PolarGrid,
   PolarAngleAxis,
+  PolarRadiusAxis,
   ResponsiveContainer,
 } from "recharts";
 import { useStore } from "../../store/useStore";
@@ -42,7 +42,24 @@ export default function MyPage() {
 
   const stats = useMemo(
     () => member ? calculateMemberStats(member.id, records, boardGames, members) : null,
-    [member?.id, records, boardGames, members]
+    [member, records, boardGames, members]
+  );
+
+  // 5단계 배경 오각형 링(20~100) + 중앙점(0) 레이어용 데이터
+  const radarChartData = useMemo(
+    () =>
+      stats
+        ? stats.radar.map((item) => ({
+            ...item,
+            r100: 100,
+            r80: 80,
+            r60: 60,
+            r40: 40,
+            r20: 20,
+            r0: 0,
+          }))
+        : [],
+    [stats]
   );
 
   const dynamicMembers = useMemo(() => getDynamicMembers(members, records), [members, records]);
@@ -50,6 +67,59 @@ export default function MyPage() {
   if (!member || !stats) return <Navigate to="/" replace />;
 
   const chartColor = THEME_COLORS[member.color as keyof typeof THEME_COLORS];
+
+  // 꼭짓점과 겹치지 않으면서 시원하게 읽히도록 오각형 방향별 오프셋 적용
+  const renderRadarAngleTick = (props: {
+    x?: string | number;
+    y?: string | number;
+    index?: number;
+    payload?: { value?: string };
+  }) => {
+    const x = Number(props.x ?? 0);
+    const y = Number(props.y ?? 0);
+    const idx = props.index ?? 0;
+    const label = props.payload?.value ?? "";
+
+    // 0: 심리(상), 1: 전략(우상), 2: 순발력(우하), 3: 운(좌하), 4: 추리(좌상)
+    let dx = 0;
+    let dy = 0;
+    let anchor: "middle" | "start" | "end" = "middle";
+
+    if (idx === 0) {
+      dy = -8;
+      anchor = "middle";
+    } else if (idx === 1) {
+      dx = 9;
+      dy = 4;
+      anchor = "start";
+    } else if (idx === 2) {
+      dx = 6;
+      dy = 15;
+      anchor = "middle";
+    } else if (idx === 3) {
+      dx = -6;
+      dy = 15;
+      anchor = "middle";
+    } else if (idx === 4) {
+      dx = -9;
+      dy = 4;
+      anchor = "end";
+    }
+
+    return (
+      <text
+        x={x + dx}
+        y={y + dy}
+        textAnchor={anchor}
+        fill="#16171B"
+        fontSize={13.5}
+        fontWeight={700}
+        letterSpacing="-0.02em"
+      >
+        {label}
+      </text>
+    );
+  };
 
   const currentUsername = user?.email?.split("@")[0] || "";
   const currentKoreanName = getKoreanName(currentUsername);
@@ -104,20 +174,122 @@ export default function MyPage() {
         ) : (
           <>
             <div className="radar-wrapper">
-              <ResponsiveContainer width="100%" height={252}>
-                <RadarChart cx="50%" cy="50%" outerRadius="62%" data={stats.radar}>
-                  <PolarGrid stroke="rgba(15, 23, 42, 0.07)" />
+              <ResponsiveContainer width="100%" height={268}>
+                <RadarChart
+                  cx="50%"
+                  cy="51%"
+                  outerRadius="64%"
+                  startAngle={90}
+                  endAngle={-270}
+                  data={radarChartData}
+                >
+                  <PolarRadiusAxis
+                    angle={90}
+                    domain={[0, 100]}
+                    tick={false}
+                    axisLine={false}
+                  />
+
+                  {/* 안 채워진 영역도 또렷하게 구분되는 5단계 교차 톤 오각형 배경 */}
+                  <Radar
+                    dataKey="r100"
+                    stroke="rgba(15, 23, 42, 0.15)"
+                    strokeWidth={1.15}
+                    fill="#DFE3ED"
+                    fillOpacity={1}
+                    isAnimationActive={false}
+                  />
+                  <Radar
+                    dataKey="r80"
+                    stroke="rgba(15, 23, 42, 0.075)"
+                    strokeWidth={0.9}
+                    fill="#ECEFF6"
+                    fillOpacity={1}
+                    isAnimationActive={false}
+                  />
+                  <Radar
+                    dataKey="r60"
+                    stroke="rgba(15, 23, 42, 0.075)"
+                    strokeWidth={0.9}
+                    fill="#DFE3ED"
+                    fillOpacity={1}
+                    isAnimationActive={false}
+                  />
+                  <Radar
+                    dataKey="r40"
+                    stroke="rgba(15, 23, 42, 0.075)"
+                    strokeWidth={0.9}
+                    fill="#ECEFF6"
+                    fillOpacity={1}
+                    isAnimationActive={false}
+                  />
+                  <Radar
+                    dataKey="r20"
+                    stroke="rgba(15, 23, 42, 0.075)"
+                    strokeWidth={0.9}
+                    fill="#DFE3ED"
+                    fillOpacity={1}
+                    isAnimationActive={false}
+                  />
+
+                  {/* 중앙 기준 포인트 */}
+                  <Radar
+                    dataKey="r0"
+                    stroke="none"
+                    fill="none"
+                    isAnimationActive={false}
+                    dot={(dotProps: { cx?: number; cy?: number; index?: number }) => {
+                      const { cx, cy, index = 0 } = dotProps;
+                      if (index !== 0 || cx == null || cy == null) {
+                        return <g key={`center-skip-${index}`} />;
+                      }
+                      return (
+                        <circle
+                          key="radar-center-dot"
+                          cx={cx}
+                          cy={cy}
+                          r={3.2}
+                          fill={chartColor}
+                        />
+                      );
+                    }}
+                  />
+
                   <PolarAngleAxis
                     dataKey="genre"
-                    tick={{ fill: "#475569", fontSize: 11.5, fontWeight: 600 }}
+                    tick={renderRadarAngleTick}
                   />
+
+                  {/* 실제 멤버 승률 게이지 레이더 */}
                   <Radar
                     name={member.name}
                     dataKey="win"
                     stroke={chartColor}
-                    strokeWidth={2}
+                    strokeWidth={2.35}
                     fill={chartColor}
-                    fillOpacity={0.22}
+                    fillOpacity={0.24}
+                    dot={(dotProps: {
+                      cx?: number;
+                      cy?: number;
+                      index?: number;
+                      value?: number;
+                    }) => {
+                      const { cx, cy, index = 0, value = 0 } = dotProps;
+                      if (cx == null || cy == null || value <= 0) {
+                        return <g key={`radar-dot-empty-${index}`} />;
+                      }
+                      return (
+                        <circle
+                          key={`radar-dot-${index}`}
+                          cx={cx}
+                          cy={cy}
+                          r={4.2}
+                          fill={chartColor}
+                          stroke="#ffffff"
+                          strokeWidth={2}
+                        />
+                      );
+                    }}
                   />
                 </RadarChart>
               </ResponsiveContainer>

@@ -9,28 +9,14 @@ import {
   useCallback,
 } from "react";
 import { createPortal } from "react-dom";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useStore } from "../../store/useStore";
 import { Edit2, X, ChevronLeft, ChevronRight } from "lucide-react";
 import RecordRegistrationModal from "../../components/common/RecordRegistrationModal";
 import { GatheringRecord, Member, PlayLog } from "../../types";
+import { parseLocalDateParts } from "../../utils/dateUtils";
 import PageTransition from "../../components/common/PageTransition";
 import "./Archive.scss";
-
-// ── 날짜 포맷 헬퍼 ────────────────────────────────────────────
-function formatDate(dateString: string) {
-  const [year, month, day] = dateString.split("-");
-  return {
-    year: year || "",
-    month: parseInt(month, 10),
-    day: parseInt(day, 10),
-  };
-}
-
-function getDayOfWeek(dateString: string) {
-  const date = new Date(dateString);
-  return ["일", "월", "화", "수", "목", "금", "토"][date.getDay()];
-}
 
 // ── 상단 월별 가로 스크롤러 (다회차 진행 도트 포함) ────────────
 interface MonthHeatmapProps {
@@ -58,7 +44,7 @@ function MonthHeatmap({
       map[key] = [];
     }
     chronologicalRecords.forEach((rec) => {
-      const key = rec.date.slice(0, 7);
+      const key = parseLocalDateParts(rec.date).monthKey;
       if (map[key]) {
         map[key].push(rec.id);
       }
@@ -121,24 +107,16 @@ function MonthHeatmap({
             aria-label={`${label} ${count}회`}
           >
             <span className="month-pill__label">{label}</span>
-            {hasData ? (
-              count >= 2 ? (
-                <span className="month-pill__dots" aria-hidden="true">
-                  {ids.map((id) => (
-                    <span
-                      key={id}
-                      className={`m-dot ${
-                        isActive && id === activeRecordId ? "is-current" : ""
-                      }`}
-                    />
-                  ))}
-                </span>
-              ) : (
-                <span className="month-pill__count">1회</span>
-              )
-            ) : (
-              <span className="month-pill__count">·</span>
-            )}
+            <span className="month-pill__dots" aria-hidden="true">
+              {ids.map((id) => (
+                <span
+                  key={id}
+                  className={`m-dot ${
+                    isActive && id === activeRecordId ? "is-current" : ""
+                  }`}
+                />
+              ))}
+            </span>
           </button>
         );
       })}
@@ -249,8 +227,7 @@ function DiaryCard({
   onPhotoClick,
   cardRef,
 }: DiaryCardProps) {
-  const { month, day } = formatDate(record.date);
-  const dow = getDayOfWeek(record.date);
+  const { month, day, dow } = parseLocalDateParts(record.date);
 
   const photos: string[] = record.photoUrls?.length
     ? record.photoUrls
@@ -422,12 +399,16 @@ function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") {
+        setCurrent((c) => (c > 0 ? c - 1 : photos.length - 1));
+      }
+      if (e.key === "ArrowRight") {
+        setCurrent((c) => (c < photos.length - 1 ? c + 1 : 0));
+      }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [onClose]);
+  }, [onClose, photos.length]);
 
   return createPortal(
     <div className="photo-lightbox" onClick={onClose}>
@@ -498,6 +479,7 @@ function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
 
 // ── 메인 페이지 ────────────────────────────────────────────────
 export default function Archive() {
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const targetId = searchParams.get("id");
 
@@ -509,27 +491,38 @@ export default function Archive() {
 
   const years = useMemo(() => {
     return Array.from(
-      new Set(GATHERING_RECORDS.map((rec) => rec.date.split("-")[0]))
+      new Set(
+        GATHERING_RECORDS.map((rec) => parseLocalDateParts(rec.date).year).filter(
+          Boolean
+        )
+      )
     ).sort((a, b) => a.localeCompare(b));
   }, [GATHERING_RECORDS]);
 
   const [selectedYear, setSelectedYear] = useState<string>(() => {
     if (targetId) {
       const found = GATHERING_RECORDS.find((r) => r.id === targetId);
-      if (found) return found.date.split("-")[0];
+      if (found) return parseLocalDateParts(found.date).year;
     }
     return years[years.length - 1] || "";
   });
 
   // 상단 월별 바(1월 -> 12월)와 방향이 일치하도록 시간 오름차순(좌=과거, 우=최신) 정렬
   const chronologicalRecords = useMemo(() => {
-    return GATHERING_RECORDS.filter((rec) =>
-      rec.date.startsWith(selectedYear)
+    if (!selectedYear) return [];
+    return GATHERING_RECORDS.filter(
+      (rec) => parseLocalDateParts(rec.date).year === selectedYear
     ).sort((a, b) => {
       const cmp = a.date.localeCompare(b.date);
       return cmp !== 0 ? cmp : a.id.localeCompare(b.id);
     });
   }, [GATHERING_RECORDS, selectedYear]);
+
+  // 모임 추가·삭제·날짜 변경으로 인한 정렬 순서 변화를 감지하기 위한 시그니처
+  const chronologicalOrderKey = useMemo(
+    () => chronologicalRecords.map((r) => `${r.id}:${r.date}`).join("|"),
+    [chronologicalRecords]
+  );
 
   const [activeIndex, setActiveIndex] = useState<number>(() =>
     Math.max(0, chronologicalRecords.length - 1)
@@ -548,6 +541,12 @@ export default function Archive() {
   const cardElRefs = useRef<(HTMLElement | null)[]>([]);
   const isProgrammaticScrollRef = useRef(false);
   const programmaticTimerRef = useRef<number | null>(null);
+  const lastActiveIdRef = useRef<string | null>(null);
+  const prevSyncStateRef = useRef<{
+    year: string;
+    locationKey: string;
+    wasEmpty: boolean;
+  }>({ year: "", locationKey: "", wasEmpty: true });
   const dragStateRef = useRef<{
     isDown: boolean;
     startX: number;
@@ -568,15 +567,17 @@ export default function Archive() {
         window.clearTimeout(programmaticTimerRef.current);
       }
 
+      isProgrammaticScrollRef.current = true;
       if (behavior === "smooth") {
-        isProgrammaticScrollRef.current = true;
         track.scrollTo({ left: targetLeft, behavior: "smooth" });
         programmaticTimerRef.current = window.setTimeout(() => {
           isProgrammaticScrollRef.current = false;
         }, 420);
       } else {
-        isProgrammaticScrollRef.current = false;
         track.scrollLeft = targetLeft;
+        programmaticTimerRef.current = window.setTimeout(() => {
+          isProgrammaticScrollRef.current = false;
+        }, 120);
       }
 
       setActiveIndex(index);
@@ -585,49 +586,103 @@ export default function Archive() {
   );
 
   useEffect(() => {
+    return () => {
+      if (programmaticTimerRef.current) {
+        window.clearTimeout(programmaticTimerRef.current);
+      }
+      if (rafScrollRef.current) {
+        cancelAnimationFrame(rafScrollRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (years.length > 0 && (!selectedYear || !years.includes(selectedYear))) {
       setSelectedYear(years[years.length - 1]);
     }
   }, [years, selectedYear]);
 
+  // URL ?id=... 진입 또는 기록 등록·수정 직후 해당 모임의 연도로 자동 전환
   useEffect(() => {
     if (!targetId || GATHERING_RECORDS.length === 0) return;
     const targetRec = GATHERING_RECORDS.find((rec) => rec.id === targetId);
     if (targetRec) {
-      const year = targetRec.date.split("-")[0];
-      if (year !== selectedYear) {
-        setSelectedYear(year);
+      const year = parseLocalDateParts(targetRec.date).year;
+      if (year) {
+        setSelectedYear((prev) => (prev !== year ? year : prev));
       }
     }
-  }, [targetId, GATHERING_RECORDS]);
+  }, [targetId, location.key, GATHERING_RECORDS]);
 
   useLayoutEffect(() => {
     if (chronologicalRecords.length === 0) {
+      prevSyncStateRef.current.wasEmpty = true;
       setActiveIndex(0);
       return;
     }
 
-    let initialIdx = chronologicalRecords.length - 1;
-    if (targetId) {
-      const foundIdx = chronologicalRecords.findIndex((r) => r.id === targetId);
-      if (foundIdx >= 0) {
-        initialIdx = foundIdx;
+    const prevState = prevSyncStateRef.current;
+    const isYearOrNavChange =
+      prevState.wasEmpty ||
+      prevState.year !== selectedYear ||
+      prevState.locationKey !== location.key;
+
+    let nextIdx = chronologicalRecords.length - 1;
+
+    if (isYearOrNavChange) {
+      if (targetId) {
+        const foundIdx = chronologicalRecords.findIndex(
+          (r) => r.id === targetId
+        );
+        if (foundIdx >= 0) {
+          nextIdx = foundIdx;
+        }
+      }
+    } else if (lastActiveIdRef.current) {
+      // 동일 연도 내에서 날짜 수정으로 순서가 바뀌거나 다른 카드가 삭제된 경우 현재 보던 기록 유지
+      const keptIdx = chronologicalRecords.findIndex(
+        (r) => r.id === lastActiveIdRef.current
+      );
+      if (keptIdx >= 0) {
+        nextIdx = keptIdx;
+      } else {
+        nextIdx = Math.min(
+          Math.max(0, activeIndex),
+          chronologicalRecords.length - 1
+        );
       }
     }
 
-    setActiveIndex(initialIdx);
+    prevSyncStateRef.current = {
+      year: selectedYear,
+      locationKey: location.key,
+      wasEmpty: false,
+    };
+
+    setActiveIndex(nextIdx);
     const raf = requestAnimationFrame(() => {
-      scrollToCardIndex(initialIdx, "auto");
+      scrollToCardIndex(nextIdx, "auto");
     });
     return () => cancelAnimationFrame(raf);
-  }, [selectedYear, chronologicalRecords.length, targetId, scrollToCardIndex]);
+    // activeIndex는 삭제 시 인접 인덱스 폴백 용도로만 참조
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    selectedYear,
+    chronologicalOrderKey,
+    targetId,
+    location.key,
+    scrollToCardIndex,
+  ]);
 
   const safeActiveIndex = Math.min(
     Math.max(0, activeIndex),
     Math.max(0, chronologicalRecords.length - 1)
   );
   const activeRecord = chronologicalRecords[safeActiveIndex] || null;
-  const activeMonth = activeRecord ? activeRecord.date.slice(0, 7) : null;
+  lastActiveIdRef.current = activeRecord?.id ?? null;
+  const activeMonth = activeRecord
+    ? parseLocalDateParts(activeRecord.date).monthKey
+    : null;
 
   // 현재 활성화된 카드의 실제 높이를 추적해 하단 페이지네이션이 짧은 카드 밑에도 딱 붙도록 정렬
   useEffect(() => {
@@ -656,7 +711,7 @@ export default function Archive() {
     if (!activeMonth) return [];
     const list: { index: number; record: GatheringRecord }[] = [];
     chronologicalRecords.forEach((rec, idx) => {
-      if (rec.date.startsWith(activeMonth)) {
+      if (parseLocalDateParts(rec.date).monthKey === activeMonth) {
         list.push({ index: idx, record: rec });
       }
     });
@@ -741,7 +796,9 @@ export default function Archive() {
   const handleMonthClick = (monthKey: string) => {
     const matchingIndices: number[] = [];
     chronologicalRecords.forEach((rec, idx) => {
-      if (rec.date.startsWith(monthKey)) matchingIndices.push(idx);
+      if (parseLocalDateParts(rec.date).monthKey === monthKey) {
+        matchingIndices.push(idx);
+      }
     });
     if (matchingIndices.length === 0) return;
 
@@ -798,7 +855,7 @@ export default function Archive() {
               <div className="diary-deck-toolbar__status">
                 <span className="status-month">
                   {activeRecord
-                    ? `${formatDate(activeRecord.date).month}월`
+                    ? `${parseLocalDateParts(activeRecord.date).month}월`
                     : ""}
                 </span>
 
@@ -809,7 +866,7 @@ export default function Archive() {
                     aria-label="해당 월 모임 날짜 선택"
                   >
                     {sameMonthEntries.map(({ index, record }, orderIdx) => {
-                      const { day } = formatDate(record.date);
+                      const { day } = parseLocalDateParts(record.date);
                       const isSubActive = index === safeActiveIndex;
                       return (
                         <button

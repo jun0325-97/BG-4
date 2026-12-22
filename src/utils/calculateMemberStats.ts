@@ -26,31 +26,36 @@ export function calculateMemberStats(
   boardGames: any[],
   members: any[]
 ): MemberDetailedStats {
-  const GENRE_MAPPING: Record<string, string> = {
-    "전략/수싸움": "전략",
-    "엔진/덱빌딩": "설계",
+  // 레퍼런스 오각형 시계방향 순서: 심리(상) -> 전략(우상) -> 순발력(우하) -> 운(좌하) -> 추리(좌상)
+  const RADAR_CATEGORIES = ["심리", "전략", "순발력", "운", "추리"] as const;
+  type RadarCategory = (typeof RADAR_CATEGORIES)[number];
+
+  const GENRE_MAPPING: Record<string, RadarCategory> = {
     "마피아/블러핑": "심리",
-    "테마/머더미스터리": "심리",
-    "방탈출/추리": "논리",
-    "퍼즐/타일놓기": "논리",
-    "파티/순발력": "감각",
-    "카드게임": "감각",
+    "전략/수싸움": "전략",
+    "엔진/덱빌딩": "전략",
+    "퍼즐/타일놓기": "전략",
+    "파티/순발력": "순발력",
+    "카드게임": "운",
+    "기타": "운",
+    "방탈출/추리": "추리",
+    "테마/머더미스터리": "추리",
   };
 
-  const stats = {
-    전략: { plays: 0, wins: 0 },
-    설계: { plays: 0, wins: 0 },
+  const stats: Record<RadarCategory, { plays: number; wins: number }> = {
     심리: { plays: 0, wins: 0 },
-    논리: { plays: 0, wins: 0 },
-    감각: { plays: 0, wins: 0 },
+    전략: { plays: 0, wins: 0 },
+    순발력: { plays: 0, wins: 0 },
+    운: { plays: 0, wins: 0 },
+    추리: { plays: 0, wins: 0 },
   };
 
-  const userCatGameCounts: Record<string, Record<string, number>> = {
-    전략: {},
-    설계: {},
+  const userCatGameCounts: Record<RadarCategory, Record<string, number>> = {
     심리: {},
-    논리: {},
-    감각: {},
+    전략: {},
+    순발력: {},
+    운: {},
+    추리: {},
   };
 
   let totalPlays = 0;
@@ -126,19 +131,11 @@ export function calculateMemberStats(
     });
   });
 
-  const GENRE_EMOJIS: Record<string, string> = {
-    전략: "♟️",
-    설계: "⚙️",
-    심리: "🎭",
-    논리: "🔍",
-    감각: "🔔",
-  };
-
   let bestGenre = "";
   let highestScore = -1;
 
-  const radar = Object.keys(stats).map((category) => {
-    const s = stats[category as keyof typeof stats];
+  const radar = RADAR_CATEGORIES.map((category) => {
+    const s = stats[category];
     const score = s.plays === 0 ? 0 : Math.round((s.wins / s.plays) * 100);
 
     if (s.plays > 0 && score > 0 && score > highestScore) {
@@ -146,13 +143,12 @@ export function calculateMemberStats(
       bestGenre = category;
     }
 
-    const emoji = GENRE_EMOJIS[category] || "";
-    return { genre: `${emoji} ${category}`, win: score };
+    return { genre: category, win: score };
   });
 
-  const genreDetails = Object.keys(stats)
+  const genreDetails = RADAR_CATEGORIES
     .map((cat) => {
-      const s = stats[cat as keyof typeof stats];
+      const s = stats[cat];
       const score = s.plays === 0 ? 0 : Math.round((s.wins / s.plays) * 100);
 
       const userPlayed = Object.entries(userCatGameCounts[cat] || {})
@@ -184,11 +180,11 @@ export function calculateMemberStats(
     totalRatedPlays === 0 ? 0 : Math.round((totalOverallWins / totalRatedPlays) * 100);
 
   const GENRE_TITLES: Record<string, string> = {
-    전략: "♟️ 전략적 천재",
-    설계: "⚙️ 빌드 장인",
     심리: "🎭 멘탈 브레이커",
-    논리: "🔍 논리 깡패",
-    감각: "🔔 감각 괴물",
+    전략: "♟️ 전략적 천재",
+    순발력: "⚡ 순발력 괴물",
+    운: "🍀 행운의 화신",
+    추리: "🔍 추리 명탐정",
   };
   const genreTitle = bestGenre ? GENRE_TITLES[bestGenre] : "🧭 보드게임 탐험가";
 
@@ -295,19 +291,18 @@ export function calculateSpecialBadges(
   });
 
   const GENRE_MAPPING: Record<string, string> = {
-    "전략/수싸움": "전략",
-    "엔진/덱빌딩": "설계",
     "마피아/블러핑": "심리",
-    "테마/머더미스터리": "심리",
-    "방탈출/추리": "논리",
-    "퍼즐/타일놓기": "논리",
-    "파티/순발력": "감각",
-    "카드게임": "감각",
+    "전략/수싸움": "전략",
+    "엔진/덱빌딩": "전략",
+    "퍼즐/타일놓기": "전략",
+    "파티/순발력": "순발력",
+    "카드게임": "운",
+    "기타": "운",
+    "방탈출/추리": "추리",
+    "테마/머더미스터리": "추리",
   };
 
-  const sortedRecords = [...records].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-  );
+  const sortedRecords = [...records].sort((a, b) => a.date.localeCompare(b.date));
 
   const maxOverallRate = Math.max(...members.map((m) => m.winRate || 0));
   const theKing = members.find((m) => (m.winRate || 0) === maxOverallRate)?.id;
@@ -321,8 +316,8 @@ export function calculateSpecialBadges(
 
       const duration = log.durationMinutes || 0;
       const cat = GENRE_MAPPING[game.genre];
-      const isParty = cat === "감각";
-      const isStrategy = cat === "전략" || cat === "논리";
+      const isParty = cat === "순발력";
+      const isStrategy = cat === "전략" || cat === "추리";
       const isLastGameOfDay = index === dailyLogs.length - 1;
       const isFirstGameOfDay = index === 0;
 
@@ -637,7 +632,7 @@ export function calculateSpecialBadges(
         return hw;
       })
     );
-    let topGameMasters = members.filter((m) => {
+    const topGameMasters = members.filter((m) => {
       let hw = 0;
       Object.keys(myStat.gameWins).forEach((gId) => {
         if (myStat.gameWins[gId] === bestGameScore) {

@@ -1,12 +1,13 @@
 // src/components/common/RecordRegistrationModal.tsx
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, Plus, Trash2, Users, Image as ImageIcon, ListOrdered } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { useAlertStore } from "../../store/useAlertStore";
 import { supabase } from "../../utils/supabase";
 import { GatheringRecord, PlayLog, PlayerResult, Member } from "../../types";
+import { getLocalTodayString } from "../../utils/dateUtils";
 import imageCompression from "browser-image-compression";
 import {
   DndContext,
@@ -46,6 +47,13 @@ function emptyLog(members: Member[]): PlayLog {
   };
 }
 
+// 참여 멤버 배열 안전 조회 (빈 배열일 때도 전체 멤버로 폴백)
+function getEffectiveParticipants(log: PlayLog, members: Member[]): string[] {
+  return log.participatingMembers && log.participatingMembers.length > 0
+    ? log.participatingMembers
+    : members.map((m) => m.id);
+}
+
 // 다중 사진 슬롯 타입
 interface PhotoSlot { previewUrl: string; file: File | null; }
 
@@ -65,7 +73,7 @@ export default function RecordRegistrationModal({
   }, [boardGames]);
 
   const [date, setDate] = useState(
-    editRecord?.date ?? new Date().toISOString().split("T")[0]
+    editRecord?.date ?? getLocalTodayString()
   );
   const [emoji, setEmoji] = useState(editRecord?.emoji ?? "🎲");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -103,6 +111,58 @@ export default function RecordRegistrationModal({
   const [openParticipantPicker, setOpenParticipantPicker] = useState<number | null>(null);
   // 새 업데이트 카드로 자동 스크롤 용 ref
   const newLogRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
+
+  // 모달이 열릴 때마다 최신 로컬 오늘 날짜·멤버 목록·수정 대상 데이터를 정확히 동기화
+  useEffect(() => {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setDate(editRecord?.date ?? getLocalTodayString());
+      setEmoji(editRecord?.emoji ?? "🎲");
+      setShowEmojiPicker(false);
+      setMemo(editRecord?.memo ?? "");
+      setIsReorderMode(false);
+      setOpenParticipantPicker(null);
+
+      const existingPhotos = editRecord?.photoUrls?.length
+        ? editRecord.photoUrls
+        : editRecord?.photoUrl
+        ? [editRecord.photoUrl]
+        : [];
+      setPhotoSlots((prev) => {
+        prev.forEach((slot) => {
+          if (slot.file && slot.previewUrl.startsWith("blob:")) {
+            URL.revokeObjectURL(slot.previewUrl);
+          }
+        });
+        return existingPhotos.map((url) => ({ previewUrl: url, file: null }));
+      });
+
+      setPlayLogs(
+        editRecord?.playLogs && editRecord.playLogs.length > 0
+          ? editRecord.playLogs.map((l) => ({
+              ...l,
+              participatingMembers: getEffectiveParticipants(l, members),
+              results: l.results.map((r) => ({ ...r })),
+            }))
+          : [emptyLog(members)]
+      );
+    } else if (members.length > 0) {
+      // 모달이 열린 직후 비동기 멤버 로딩이 완료된 경우 빈 참여 멤버 보정
+      setPlayLogs((prev) =>
+        prev.map((l) =>
+          !l.participatingMembers || l.participatingMembers.length === 0
+            ? { ...l, participatingMembers: members.map((m) => m.id) }
+            : l
+        )
+      );
+    }
+  }, [isOpen, editRecord, members]);
 
   // ── 드래그 앤 드롭 상태 ────────────────────────────────
   const [isReorderMode, setIsReorderMode] = useState(false);
@@ -158,8 +218,8 @@ export default function RecordRegistrationModal({
   const handleResultChange = (
     logIndex: number,
     memberId: string,
-    field: string,
-    value: any
+    field: "rank" | "isWinner",
+    value: number | boolean | undefined
   ) => {
     setPlayLogs((prev) =>
       prev.map((log, i) => {
@@ -195,8 +255,8 @@ export default function RecordRegistrationModal({
   const handleToggleMember = (logIndex: number, memberId: string) => {
     setPlayLogs(prev => prev.map((log, i) => {
       if (i !== logIndex) return log;
-      const currentParticipants = log.participatingMembers || members.map(m => m.id);
-      let newParticipants;
+      const currentParticipants = getEffectiveParticipants(log, members);
+      let newParticipants: string[];
       if (currentParticipants.includes(memberId)) {
         // 최소 1명은 남겨두기 위함 (선택)
         if (currentParticipants.length <= 1) return log;
@@ -204,7 +264,9 @@ export default function RecordRegistrationModal({
       } else {
         newParticipants = [...currentParticipants, memberId];
       }
-      return { ...log, participatingMembers: newParticipants };
+      // 불참 처리된 멤버의 기존 입력 결과도 함께 정리
+      const filteredResults = log.results.filter(r => newParticipants.includes(r.memberId));
+      return { ...log, participatingMembers: newParticipants, results: filteredResults };
     }));
   };
 
@@ -283,7 +345,7 @@ export default function RecordRegistrationModal({
         };
         await addRecord(newRecord);
         showAlert("새로운 기록이 등록되었습니다!", "success");
-        setDate(new Date().toISOString().split("T")[0]);
+        setDate(getLocalTodayString());
         setEmoji("🎲");
         setMemo("");
         setPhotoSlots([]);
@@ -291,9 +353,10 @@ export default function RecordRegistrationModal({
         onClose();
         navigate(`/archive?id=${newRecord.id}`);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Record registration error:", err);
-      showAlert(`등록/수정 실패: ${err.message}`, "error");
+      const message = err instanceof Error ? err.message : String(err);
+      showAlert(`등록/수정 실패: ${message}`, "error");
     } finally {
       setIsUploading(false);
     }
@@ -307,8 +370,9 @@ export default function RecordRegistrationModal({
         await deleteRecord(editRecord.id);
         showAlert("모임 기록이 삭제되었습니다.", "success");
         onClose();
-      } catch (err: any) {
-        showAlert(`삭제 실패: ${err.message}`, "error");
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        showAlert(`삭제 실패: ${message}`, "error");
       }
     });
   };
@@ -481,7 +545,7 @@ export default function RecordRegistrationModal({
                         >
                           <Users size={15} />
                           <span className="participant-count">
-                            {(log.participatingMembers || members.map(x => x.id)).length}
+                            {getEffectiveParticipants(log, members).length}
                           </span>
                         </button>
 
@@ -490,7 +554,7 @@ export default function RecordRegistrationModal({
                           <div className="participant-dropdown">
                             <p className="picker-label">참여 멤버 선택</p>
                             {members.map(m => {
-                              const isParticipating = (log.participatingMembers || members.map(x => x.id)).includes(m.id);
+                              const isParticipating = getEffectiveParticipants(log, members).includes(m.id);
                               return (
                                 <button
                                   key={m.id}
@@ -544,7 +608,7 @@ export default function RecordRegistrationModal({
                       {/* <h3>참여 멤버 기록</h3> */}
                       <div className="player-list">
                         {members
-                          .filter(m => (log.participatingMembers || members.map(x => x.id)).includes(m.id))
+                          .filter(m => getEffectiveParticipants(log, members).includes(m.id))
                           .map((member) => {
                             const res = log.results.find(
                               (r) => r.memberId === member.id
@@ -564,7 +628,7 @@ export default function RecordRegistrationModal({
                                       type="number"
                                       placeholder="등수"
                                       min="1"
-                                      defaultValue={res?.rank ?? ""}
+                                      value={res?.rank ?? ""}
                                       onChange={(e) =>
                                         handleResultChange(
                                           logIndex,
@@ -581,7 +645,7 @@ export default function RecordRegistrationModal({
                                   <label className="input-winner">
                                     <input
                                       type="checkbox"
-                                      defaultChecked={res?.isWinner ?? false}
+                                      checked={res?.isWinner ?? false}
                                       onChange={(e) =>
                                         handleResultChange(
                                           logIndex,

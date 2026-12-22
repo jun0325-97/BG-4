@@ -6,6 +6,7 @@ import { X, Search, Check, Trophy } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { useAlertStore } from "../../store/useAlertStore";
 import { PlayLog, PlayerResult } from "../../types";
+import { parseLocalDateParts } from "../../utils/dateUtils";
 import "./QuickPlayLogModal.scss";
 
 interface Props {
@@ -15,10 +16,8 @@ interface Props {
 
 function formatDateLabel(dateStr: string) {
   if (!dateStr) return "";
-  const date = new Date(dateStr);
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  const dow = ["일", "월", "화", "수", "목", "금", "토"][date.getDay()];
+  const { month, day, dow } = parseLocalDateParts(dateStr);
+  if (!month || !day) return dateStr;
   return `${month}월 ${day}일 (${dow})`;
 }
 
@@ -51,19 +50,34 @@ export default function QuickPlayLogModal({ isOpen, onClose }: Props) {
 
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const wasOpenRef = useRef(false);
 
-  // 모달 열릴 때마다 상태 초기화
+  // 모달 열릴 때마다 상태 초기화 (비동기 데이터 도착 시 보정 포함)
   useEffect(() => {
-    if (!isOpen) return;
-    const latest = sortedRecords[0];
-    setSelectedRecordId(latest?.id ?? "");
-    setGameSearch("");
-    setSelectedGameId("");
-    setIsSearchOpen(false);
-    setParticipatingIds(members.map((m) => m.id));
-    setResults([]);
-    setDurationMinutes(60);
-  }, [isOpen]);
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      const latest = sortedRecords[0];
+      setSelectedRecordId(latest?.id ?? "");
+      setGameSearch("");
+      setSelectedGameId("");
+      setIsSearchOpen(false);
+      setParticipatingIds(members.map((m) => m.id));
+      setResults([]);
+      setDurationMinutes(60);
+    } else {
+      if (!selectedRecordId && sortedRecords.length > 0) {
+        setSelectedRecordId(sortedRecords[0].id);
+      }
+      if (participatingIds.length === 0 && members.length > 0) {
+        setParticipatingIds(members.map((m) => m.id));
+      }
+    }
+  }, [isOpen, sortedRecords, members, selectedRecordId, participatingIds.length]);
 
   // 검색창 외부 클릭 시 닫기
   useEffect(() => {
@@ -135,7 +149,7 @@ export default function QuickPlayLogModal({ isOpen, onClose }: Props) {
   const handleResultChange = (
     memberId: string,
     field: "rank" | "isWinner",
-    value: number | boolean
+    value: number | boolean | undefined
   ) => {
     setResults((prev) => {
       const existing = prev.find((r) => r.memberId === memberId);
@@ -170,8 +184,9 @@ export default function QuickPlayLogModal({ isOpen, onClose }: Props) {
       showAlert("게임 결과가 추가되었습니다! 🎉", "success");
       onClose();
       navigate(`/archive?id=${selectedRecord.id}`);
-    } catch (err: any) {
-      showAlert(`저장 실패: ${err.message}`, "error");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      showAlert(`저장 실패: ${message}`, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -336,7 +351,7 @@ export default function QuickPlayLogModal({ isOpen, onClose }: Props) {
                                 handleResultChange(
                                   member.id,
                                   "rank",
-                                  e.target.value ? Number(e.target.value) : (undefined as any)
+                                  e.target.value ? Number(e.target.value) : undefined
                                 )
                               }
                             />

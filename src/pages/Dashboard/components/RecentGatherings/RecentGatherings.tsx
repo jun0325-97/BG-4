@@ -4,14 +4,13 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight, ArrowUpRight } from "lucide-react";
 import { useStore } from "../../../../store/useStore";
+import { parseLocalDateParts } from "../../../../utils/dateUtils";
 import "./RecentGatherings.scss";
 
 function formatDateParts(dateStr: string) {
   if (!dateStr) return { main: "", dow: "" };
-  const date = new Date(dateStr);
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  const dow = ["일", "월", "화", "수", "목", "금", "토"][date.getDay()] || "";
+  const { month, day, dow } = parseLocalDateParts(dateStr);
+  if (!month || !day) return { main: dateStr, dow: "" };
   return { main: `${month}월 ${day}일`, dow: dow ? `${dow}요일` : "" };
 }
 

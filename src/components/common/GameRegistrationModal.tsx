@@ -36,13 +36,45 @@ export default function GameRegistrationModal({ isOpen, onClose, editGame }: Pro
   const [ownerId, setOwnerId] = useState(() => {
     if (editGame?.ownerId) return editGame.ownerId;
     const hansol = members.find((m) => m.name === "한솔");
-    return hansol?.id ?? members[0]?.id ?? "m1";
+    return hansol?.id ?? members[0]?.id ?? "cafe";
   });
   const [resultType, setResultType] = useState<GameResultType>(editGame?.resultType ?? "unknown");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState(editGame?.imageUrl ?? "");
   const [description, setDescription] = useState(editGame?.description ?? "");
   const [isUploading, setIsUploading] = useState(false);
+  const wasOpenRef = useRef(false);
+
+  // 모달이 열릴 때 편집 대상 또는 기본 소유자(한솔) 상태를 정확히 동기화
+  useEffect(() => {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+
+    const defaultOwner =
+      members.find((m) => m.name === "한솔")?.id ?? members[0]?.id ?? "cafe";
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setSearchQuery("");
+      setSearchResults([]);
+      setShowDropdown(false);
+      setName(editGame?.name ?? "");
+      setGenre(editGame?.genre ?? GAME_GENRES[0]);
+      setMinPlayers(editGame?.minPlayers?.toString() ?? "");
+      setMaxPlayers(editGame?.maxPlayers?.toString() ?? "");
+      setPlayTime(editGame?.playTimeMinutes?.toString() ?? "");
+      setOwnerId(editGame?.ownerId ?? defaultOwner);
+      setResultType(editGame?.resultType ?? "unknown");
+      setImageFile(null);
+      setImageUrl(editGame?.imageUrl ?? "");
+      setDescription(editGame?.description ?? "");
+    } else if (!editGame && ownerId === "cafe" && members.length > 0) {
+      const hansol = members.find((m) => m.name === "한솔");
+      if (hansol) setOwnerId(hansol.id);
+    }
+  }, [isOpen, editGame, members, ownerId]);
 
   // 드롭다운 외부 클릭 시 닫기
   useEffect(() => {
@@ -141,7 +173,7 @@ export default function GameRegistrationModal({ isOpen, onClose, editGame }: Pro
       const gameData: BoardGame = {
         id: editGame?.id ?? `g-${Date.now()}`,
         name,
-        genre: genre as any,
+        genre: genre as BoardGame["genre"],
         minPlayers: Number(minPlayers),
         maxPlayers: Number(maxPlayers),
         playTimeMinutes: Number(playTime),
@@ -172,9 +204,10 @@ export default function GameRegistrationModal({ isOpen, onClose, editGame }: Pro
         onClose();
         navigate("/library");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Game registration error:", err);
-      showAlert(`${isEditMode ? "수정" : "등록"} 실패: ${err.message}`, "error");
+      const message = err instanceof Error ? err.message : String(err);
+      showAlert(`${isEditMode ? "수정" : "등록"} 실패: ${message}`, "error");
     } finally {
       setIsUploading(false);
     }
@@ -187,8 +220,9 @@ export default function GameRegistrationModal({ isOpen, onClose, editGame }: Pro
         await deleteGame(editGame.id);
         showAlert("게임이 삭제되었습니다.", "success");
         onClose();
-      } catch (err: any) {
-        showAlert(`삭제 실패: ${err.message}`, "error");
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        showAlert(`삭제 실패: ${message}`, "error");
       }
     });
   };

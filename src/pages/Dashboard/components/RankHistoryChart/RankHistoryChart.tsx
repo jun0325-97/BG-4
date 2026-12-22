@@ -16,6 +16,7 @@ import {
   RECENT_GATHERING_COUNT,
   SeasonFilter,
 } from "../../../../utils/calculateWinRates";
+import { parseLocalDateParts } from "../../../../utils/dateUtils";
 import "./RankHistoryChart.scss";
 
 const LINE_COLORS: Record<MemberColor, string> = {
@@ -38,9 +39,9 @@ interface RankHistoryChartProps {
 
 function formatKoreanFullDate(dateStr: string): string {
   if (!dateStr) return "";
-  const [y, m, d] = dateStr.split("-");
-  if (!y || !m || !d) return dateStr;
-  return `${parseInt(m, 10)}월 ${parseInt(d, 10)}일`;
+  const { month, day } = parseLocalDateParts(dateStr);
+  if (!month || !day) return dateStr;
+  return `${month}월 ${day}일`;
 }
 
 export default function RankHistoryChart({
@@ -99,8 +100,12 @@ export default function RankHistoryChart({
   };
 
   // 커스텀 X축 날짜 라벨 (모바일에서 날짜 글자만 탭해도 해당 회차 선택)
-  const renderCustomXTick = (props: any) => {
-    const { x, y, index } = props;
+  const renderCustomXTick = (props: {
+    x?: string | number;
+    y?: string | number;
+    index?: number;
+  }) => {
+    const { x = 0, y = 0, index = 0 } = props;
     const item = visibleHistory[index];
     if (!item) return <g />;
     const isSelected = index === safeIdx;
@@ -205,13 +210,16 @@ export default function RankHistoryChart({
             <LineChart
               data={visibleHistory}
               margin={{ top: 14, right: 2, left: 10, bottom: 8 }}
-              onClick={(state: any) => {
-                if (
-                  state &&
-                  typeof state.activeTooltipIndex === "number" &&
-                  state.activeTooltipIndex >= 0
-                ) {
-                  setSelectedIdx(state.activeTooltipIndex);
+              onClick={(state) => {
+                const rawIdx = state?.activeTooltipIndex;
+                const parsedIdx =
+                  typeof rawIdx === "number"
+                    ? rawIdx
+                    : typeof rawIdx === "string"
+                    ? Number(rawIdx)
+                    : -1;
+                if (!Number.isNaN(parsedIdx) && parsedIdx >= 0) {
+                  setSelectedIdx(parsedIdx);
                 }
               }}
             >
@@ -285,8 +293,12 @@ export default function RankHistoryChart({
                     animationDuration={450}
                     animationEasing="ease-out"
                     activeDot={false}
-                    dot={(dotProps: any) => {
-                      const { cx, cy, index } = dotProps;
+                    dot={(dotProps: {
+                      cx?: number;
+                      cy?: number;
+                      index?: number;
+                    }) => {
+                      const { cx, cy, index = 0 } = dotProps;
                       if (cx == null || cy == null) return <g key={`empty-${m.id}-${index}`} />;
                       const isPointSelected = index === safeIdx;
                       const radius = isPointSelected

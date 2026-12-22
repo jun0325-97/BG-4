@@ -25,7 +25,7 @@ export default function MemberCards({ members }: MemberCardsProps) {
   }, {} as Record<string, number>);
   const maxGames = Math.max(...Object.values(gameCounts), 0);
   const topOwners = maxGames > 0
-    ? Object.entries(gameCounts).filter(([_, count]) => count === maxGames).map(([id]) => id)
+    ? Object.entries(gameCounts).filter(([, count]) => count === maxGames).map(([id]) => id)
     : [];
 
   // 승률 및 동점 타이브레이커 기준 내림차순 정렬 → 시상대와 100% 동일한 순위 보장
