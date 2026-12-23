@@ -45,22 +45,26 @@ export default function MyPage() {
     [member, records, boardGames, members]
   );
 
-  // 5단계 배경 오각형 링(20~100) + 중앙점(0) 레이어용 데이터
-  const radarChartData = useMemo(
-    () =>
-      stats
-        ? stats.radar.map((item) => ({
-            ...item,
-            r100: 100,
-            r80: 80,
-            r60: 60,
-            r40: 40,
-            r20: 20,
-            r0: 0,
-          }))
-        : [],
-    [stats]
-  );
+  // 5단계 배경 오각형 링 + 중앙점(0) 레이어용 데이터
+  // 4인 평균 승률이 50%인 특성상 최고 장르가 80% 이하일 때 게이지가 과하게 작아 보이지 않도록 상한 스케일 자동 보정
+  const { radarChartData, radarDomainMax } = useMemo(() => {
+    if (!stats) return { radarChartData: [], radarDomainMax: 100 };
+    const maxWin = Math.max(...stats.radar.map((d) => d.win), 0);
+    const domainMax = Math.min(100, Math.max(80, Math.ceil(maxWin / 10) * 10));
+
+    return {
+      radarDomainMax: domainMax,
+      radarChartData: stats.radar.map((item) => ({
+        ...item,
+        r5: domainMax,
+        r4: domainMax * 0.8,
+        r3: domainMax * 0.6,
+        r2: domainMax * 0.4,
+        r1: domainMax * 0.2,
+        r0: 0,
+      })),
+    };
+  }, [stats]);
 
   const dynamicMembers = useMemo(() => getDynamicMembers(members, records), [members, records]);
 
@@ -86,22 +90,22 @@ export default function MyPage() {
     let anchor: "middle" | "start" | "end" = "middle";
 
     if (idx === 0) {
-      dy = -8;
+      dy = -7;
       anchor = "middle";
     } else if (idx === 1) {
-      dx = 9;
+      dx = 8;
       dy = 4;
       anchor = "start";
     } else if (idx === 2) {
       dx = 6;
-      dy = 15;
+      dy = 14;
       anchor = "middle";
     } else if (idx === 3) {
       dx = -6;
-      dy = 15;
+      dy = 14;
       anchor = "middle";
     } else if (idx === 4) {
-      dx = -9;
+      dx = -8;
       dy = 4;
       anchor = "end";
     }
@@ -174,60 +178,60 @@ export default function MyPage() {
         ) : (
           <>
             <div className="radar-wrapper">
-              <ResponsiveContainer width="100%" height={268}>
+              <ResponsiveContainer width="100%" height={276}>
                 <RadarChart
                   cx="50%"
                   cy="51%"
-                  outerRadius="64%"
+                  outerRadius="73%"
                   startAngle={90}
                   endAngle={-270}
                   data={radarChartData}
                 >
                   <PolarRadiusAxis
                     angle={90}
-                    domain={[0, 100]}
+                    domain={[0, radarDomainMax]}
                     tick={false}
                     axisLine={false}
                   />
 
-                  {/* 안 채워진 영역도 또렷하게 구분되는 5단계 교차 톤 오각형 배경 */}
+                  {/* 은은하고 정돈된 5단계 교차 톤 오각형 배경 */}
                   <Radar
-                    dataKey="r100"
-                    stroke="rgba(15, 23, 42, 0.15)"
-                    strokeWidth={1.15}
-                    fill="#DFE3ED"
+                    dataKey="r5"
+                    stroke="rgba(15, 23, 42, 0.075)"
+                    strokeWidth={1}
+                    fill="#F0F2F7"
                     fillOpacity={1}
                     isAnimationActive={false}
                   />
                   <Radar
-                    dataKey="r80"
-                    stroke="rgba(15, 23, 42, 0.075)"
-                    strokeWidth={0.9}
-                    fill="#ECEFF6"
+                    dataKey="r4"
+                    stroke="rgba(15, 23, 42, 0.04)"
+                    strokeWidth={0.85}
+                    fill="#F8F9FC"
                     fillOpacity={1}
                     isAnimationActive={false}
                   />
                   <Radar
-                    dataKey="r60"
-                    stroke="rgba(15, 23, 42, 0.075)"
-                    strokeWidth={0.9}
-                    fill="#DFE3ED"
+                    dataKey="r3"
+                    stroke="rgba(15, 23, 42, 0.04)"
+                    strokeWidth={0.85}
+                    fill="#F0F2F7"
                     fillOpacity={1}
                     isAnimationActive={false}
                   />
                   <Radar
-                    dataKey="r40"
-                    stroke="rgba(15, 23, 42, 0.075)"
-                    strokeWidth={0.9}
-                    fill="#ECEFF6"
+                    dataKey="r2"
+                    stroke="rgba(15, 23, 42, 0.04)"
+                    strokeWidth={0.85}
+                    fill="#F8F9FC"
                     fillOpacity={1}
                     isAnimationActive={false}
                   />
                   <Radar
-                    dataKey="r20"
-                    stroke="rgba(15, 23, 42, 0.075)"
-                    strokeWidth={0.9}
-                    fill="#DFE3ED"
+                    dataKey="r1"
+                    stroke="rgba(15, 23, 42, 0.04)"
+                    strokeWidth={0.85}
+                    fill="#F0F2F7"
                     fillOpacity={1}
                     isAnimationActive={false}
                   />
