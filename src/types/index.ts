@@ -7,6 +7,7 @@ export type GameResultType = "winner_only" | "ranked" | "no_result" | "unknown";
 
 export const GAME_GENRES = [
   "파티/순발력",
+  "주사위/운",
   "전략/수싸움",
   "방탈출/추리",
   "테마/머더미스터리",

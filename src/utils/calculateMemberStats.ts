@@ -1,6 +1,74 @@
 // src/utils/calculateMemberStats.ts
 // 마이페이지 및 대시보드 크루 카드에서 공유하는 멤버별 세부 통계 계산 유틸
 
+import { isRatedPlayLog } from "./calculateWinRates";
+
+// 레퍼런스 오각형 시계방향 순서: 심리(상) -> 전략(우상) -> 순발력(우하) -> 운(좌하) -> 추리(좌상)
+export const RADAR_CATEGORIES = ["심리", "전략", "순발력", "운", "추리"] as const;
+export type RadarCategory = (typeof RADAR_CATEGORIES)[number];
+
+const GENRE_TO_RADAR: Record<string, RadarCategory> = {
+  "마피아/블러핑": "심리",
+  "전략/수싸움": "전략",
+  "엔진/덱빌딩": "전략",
+  "퍼즐/타일놓기": "전략",
+  "파티/순발력": "순발력",
+  "주사위/운": "운",
+  "카드게임": "운",
+  "기타": "운",
+  "방탈출/추리": "추리",
+  "테마/머더미스터리": "추리",
+};
+
+// 기존 DB 장르와 실제 게임 메커니즘(경매·블러핑 / 주사위·배팅 / 피지컬·순발력)이 다를 때 정밀 보정
+const GAME_RADAR_OVERRIDES: Record<string, RadarCategory> = {
+  // 심리: 경매·블러핑·정체은닉·눈치싸움
+  "모던 아트": "심리",
+  "태양신 라": "심리",
+  "아발론": "심리",
+  "레지스탕스 아발론": "심리",
+  "시타델": "심리",
+  "페루도": "심리",
+  "챠오챠오": "심리",
+  "뱅!": "심리",
+  "사보타지": "심리",
+  "인사이드 잡": "심리",
+  "고스트": "심리",
+  "젝스님트": "심리",
+  // 운: 주사위·배팅·운빨·레이싱
+  "라스베가스": "운",
+  "야단법석 달리기": "운",
+  "태양신 라 다이스": "운",
+  "핫스트릭": "운",
+  "요트 다이스": "운",
+  "요트 더 다이스": "운",
+  "크베들린부르크의 돌팔이 약장수": "운",
+  "카멜업": "운",
+  "카멜업 카드 게임": "운",
+  "달무티": "운",
+  // 순발력: 피지컬·순발력·기억 파티
+  "클라스크": "순발력",
+  "할리갈리": "순발력",
+  "정글스피드": "순발력",
+  "도블": "순발력",
+  "5초 준다": "순발력",
+  "치킨차차": "순발력",
+  "모자가 아니잖아": "순발력",
+  "마법의 미로": "순발력",
+};
+
+export function resolveRadarCategory(game?: {
+  name?: string;
+  genre?: string;
+}): RadarCategory | undefined {
+  if (!game) return undefined;
+  const cleanName = (game.name || "").trim();
+  if (cleanName && GAME_RADAR_OVERRIDES[cleanName]) {
+    return GAME_RADAR_OVERRIDES[cleanName];
+  }
+  return game.genre ? GENRE_TO_RADAR[game.genre] : undefined;
+}
+
 export interface MemberDetailedStats {
   radar: { genre: string; win: number }[];
   genreDetails: {
@@ -26,22 +94,6 @@ export function calculateMemberStats(
   boardGames: any[],
   members: any[]
 ): MemberDetailedStats {
-  // 레퍼런스 오각형 시계방향 순서: 심리(상) -> 전략(우상) -> 순발력(우하) -> 운(좌하) -> 추리(좌상)
-  const RADAR_CATEGORIES = ["심리", "전략", "순발력", "운", "추리"] as const;
-  type RadarCategory = (typeof RADAR_CATEGORIES)[number];
-
-  const GENRE_MAPPING: Record<string, RadarCategory> = {
-    "마피아/블러핑": "심리",
-    "전략/수싸움": "전략",
-    "엔진/덱빌딩": "전략",
-    "퍼즐/타일놓기": "전략",
-    "파티/순발력": "순발력",
-    "카드게임": "운",
-    "기타": "운",
-    "방탈출/추리": "추리",
-    "테마/머더미스터리": "추리",
-  };
-
   const stats: Record<RadarCategory, { plays: number; wins: number }> = {
     심리: { plays: 0, wins: 0 },
     전략: { plays: 0, wins: 0 },
@@ -72,7 +124,10 @@ export function calculateMemberStats(
 
   sortedRecords.forEach((rec) => {
     rec.playLogs.forEach((log: any) => {
-      const participants = log.participatingMembers || members.map((m: any) => m.id);
+      const participants =
+        log.participatingMembers && log.participatingMembers.length > 0
+          ? log.participatingMembers
+          : members.map((m: any) => m.id);
       if (!participants.includes(memberId)) return;
 
       const game = boardGames.find((g: any) => g.id === log.gameId);
@@ -82,7 +137,7 @@ export function calculateMemberStats(
       totalPlayTime += log.durationMinutes || 0;
       gamePlayCounts[game.name] = (gamePlayCounts[game.name] || 0) + 1;
 
-      if (log.resultType === "no_result") return;
+      if (!isRatedPlayLog(log)) return;
 
       totalRatedPlays++;
 
@@ -121,12 +176,12 @@ export function calculateMemberStats(
 
       totalOverallWins += winValue;
 
-      const category = GENRE_MAPPING[game.genre];
+      const category = resolveRadarCategory(game);
       if (category) {
-        const c = category as keyof typeof stats;
-        stats[c].plays++;
-        stats[c].wins += winValue;
-        userCatGameCounts[c][game.name] = (userCatGameCounts[c][game.name] || 0) + 1;
+        stats[category].plays++;
+        stats[category].wins += winValue;
+        userCatGameCounts[category][game.name] =
+          (userCatGameCounts[category][game.name] || 0) + 1;
       }
     });
   });
@@ -156,7 +211,7 @@ export function calculateMemberStats(
         .map(([name]) => name);
 
       const libraryGames = boardGames
-        .filter((g: any) => GENRE_MAPPING[g.genre] === cat)
+        .filter((g: any) => resolveRadarCategory(g) === cat)
         .map((g: any) => g.name);
 
       const gameSet = new Set<string>();
@@ -290,33 +345,21 @@ export function calculateSpecialBadges(
     };
   });
 
-  const GENRE_MAPPING: Record<string, string> = {
-    "마피아/블러핑": "심리",
-    "전략/수싸움": "전략",
-    "엔진/덱빌딩": "전략",
-    "퍼즐/타일놓기": "전략",
-    "파티/순발력": "순발력",
-    "카드게임": "운",
-    "기타": "운",
-    "방탈출/추리": "추리",
-    "테마/머더미스터리": "추리",
-  };
-
   const sortedRecords = [...records].sort((a, b) => a.date.localeCompare(b.date));
 
   const maxOverallRate = Math.max(...members.map((m) => m.winRate || 0));
   const theKing = members.find((m) => (m.winRate || 0) === maxOverallRate)?.id;
 
   sortedRecords.forEach((rec) => {
-    const dailyLogs = rec.playLogs.filter((log: any) => log.resultType !== "no_result");
+    const dailyLogs = rec.playLogs.filter((log: any) => isRatedPlayLog(log));
 
     dailyLogs.forEach((log: any, index: number) => {
       const game = boardGames.find((g) => g.id === log.gameId);
       if (!game) return;
 
       const duration = log.durationMinutes || 0;
-      const cat = GENRE_MAPPING[game.genre];
-      const isParty = cat === "순발력";
+      const cat = resolveRadarCategory(game);
+      const isParty = cat === "순발력" || cat === "운";
       const isStrategy = cat === "전략" || cat === "추리";
       const isLastGameOfDay = index === dailyLogs.length - 1;
       const isFirstGameOfDay = index === 0;
@@ -329,7 +372,10 @@ export function calculateSpecialBadges(
         if (playerStates[m.id].currentStreak >= 2) anyOtherPlayerHadStreak = true;
       });
 
-      const participants = log.participatingMembers || members.map((m: any) => m.id);
+      const participants =
+        log.participatingMembers && log.participatingMembers.length > 0
+          ? log.participatingMembers
+          : members.map((m: any) => m.id);
       if (theKing && participants.includes(theKing)) theKingPlayed = true;
 
       participants.forEach((pid: string) => {

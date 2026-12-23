@@ -217,8 +217,9 @@ export default function Library() {
         await deleteGame(gameId);
         showAlert("게임이 삭제되었습니다.", "success");
         setSelectedGame(null);
-      } catch (err: any) {
-        showAlert(`삭제 실패: ${err.message}`, "error");
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        showAlert(`삭제 실패: ${message}`, "error");
       }
     });
   };
@@ -283,7 +284,7 @@ export default function Library() {
         <div className="filter-group">
           <span className="filter-label">장르</span>
           <div className="filter-chips">
-            {["엔진/덱빌딩", "마피아/블러핑", "전략/수싸움", "협력", "파티"].map(g => (
+            {["전략/수싸움", "엔진/덱빌딩", "주사위/운", "파티", "마피아/블러핑", "추리", "협력"].map(g => (
               <button key={g} className={`filter-chip ${filters.genre.includes(g) ? 'active' : ''}`} onClick={() => toggleFilter("genre", g)}>
                 {g}
               </button>

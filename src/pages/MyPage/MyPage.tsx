@@ -188,6 +188,7 @@ export default function MyPage() {
                   data={radarChartData}
                 >
                   <PolarRadiusAxis
+                    type="number"
                     angle={90}
                     domain={[0, radarDomainMax]}
                     tick={false}
@@ -201,6 +202,8 @@ export default function MyPage() {
                     strokeWidth={1}
                     fill="#F0F2F7"
                     fillOpacity={1}
+                    activeDot={false}
+                    tooltipType="none"
                     isAnimationActive={false}
                   />
                   <Radar
@@ -209,6 +212,8 @@ export default function MyPage() {
                     strokeWidth={0.85}
                     fill="#F8F9FC"
                     fillOpacity={1}
+                    activeDot={false}
+                    tooltipType="none"
                     isAnimationActive={false}
                   />
                   <Radar
@@ -217,6 +222,8 @@ export default function MyPage() {
                     strokeWidth={0.85}
                     fill="#F0F2F7"
                     fillOpacity={1}
+                    activeDot={false}
+                    tooltipType="none"
                     isAnimationActive={false}
                   />
                   <Radar
@@ -225,6 +232,8 @@ export default function MyPage() {
                     strokeWidth={0.85}
                     fill="#F8F9FC"
                     fillOpacity={1}
+                    activeDot={false}
+                    tooltipType="none"
                     isAnimationActive={false}
                   />
                   <Radar
@@ -233,6 +242,8 @@ export default function MyPage() {
                     strokeWidth={0.85}
                     fill="#F0F2F7"
                     fillOpacity={1}
+                    activeDot={false}
+                    tooltipType="none"
                     isAnimationActive={false}
                   />
 
@@ -241,6 +252,8 @@ export default function MyPage() {
                     dataKey="r0"
                     stroke="none"
                     fill="none"
+                    activeDot={false}
+                    tooltipType="none"
                     isAnimationActive={false}
                     dot={(dotProps: { cx?: number; cy?: number; index?: number }) => {
                       const { cx, cy, index = 0 } = dotProps;
@@ -272,6 +285,7 @@ export default function MyPage() {
                     strokeWidth={2.35}
                     fill={chartColor}
                     fillOpacity={0.24}
+                    activeDot={false}
                     dot={(dotProps: {
                       cx?: number;
                       cy?: number;

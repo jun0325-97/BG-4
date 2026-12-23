@@ -94,6 +94,30 @@ export function sortRankedMembers<T extends Member>(members: T[]): T[] {
   });
 }
 
+/**
+ * 실제 승패 결과가 존재하는 경쟁 플레이 로그인지 판별
+ * (no_result, unknown, 또는 결과 배열이 비어 있는 협력/미입력 기록은 승률 분모에서 제외)
+ */
+export function isRatedPlayLog(log: PlayLog): boolean {
+  if (
+    !log.resultType ||
+    log.resultType === "no_result" ||
+    log.resultType === "unknown"
+  ) {
+    return false;
+  }
+  if (!log.results || log.results.length === 0) {
+    return false;
+  }
+  if (log.resultType === "ranked") {
+    return log.results.some((r) => typeof r.rank === "number" && r.rank > 0);
+  }
+  if (log.resultType === "winner_only") {
+    return log.results.some((r) => r.isWinner === true);
+  }
+  return false;
+}
+
 export function getDynamicMembers(
   members: Member[],
   records: GatheringRecord[]
@@ -108,9 +132,12 @@ export function getDynamicMembers(
 
   records.forEach((rec) => {
     rec.playLogs.forEach((log: PlayLog) => {
-      if (log.resultType === "no_result") return;
+      if (!isRatedPlayLog(log)) return;
 
-      const participants = log.participatingMembers || members.map((m) => m.id);
+      const participants =
+        log.participatingMembers && log.participatingMembers.length > 0
+          ? log.participatingMembers
+          : members.map((m) => m.id);
       const n = participants.length;
 
       participants.forEach((memberId) => {
