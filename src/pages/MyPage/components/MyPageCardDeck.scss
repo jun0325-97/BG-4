@@ -433,14 +433,13 @@ $ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 
-  // 🛡️ 카드 내부 소프트 백드롭 (단순 알파 투명도, 블러 제거)
+  // 🛡️ 카드 내부 외부 클릭 닫기용 투명 레이어 (딤드 제거)
   .deck-badge-backdrop {
     position: absolute;
     inset: 0;
     border-radius: 26px;
-    background: rgba(15, 23, 42, 0.25);
+    background: transparent;
     z-index: 55;
-    animation: deck-fade-in 0.18s ease both;
   }
 
   // 🛡️ 카드 경계를 절대 벗어나지 않는 안전 팝오버 (backdrop-filter 제거, 솔리드 화이트)

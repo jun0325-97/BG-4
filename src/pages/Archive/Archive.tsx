@@ -354,6 +354,10 @@ function DiaryCard({
                             className="rm-badge rm-badge--first"
                             data-color={m.color}
                           >
+                            <span
+                              className="rm-first-dot"
+                              aria-hidden="true"
+                            />
                             {cell.text}
                           </span>
                         )}
@@ -859,7 +863,7 @@ export default function Archive() {
                     : ""}
                 </span>
 
-                {sameMonthEntries.length >= 2 ? (
+                {sameMonthEntries.length >= 2 && (
                   <div
                     className="month-sub-pills"
                     role="tablist"
@@ -882,48 +886,44 @@ export default function Archive() {
                       );
                     })}
                   </div>
-                ) : (
-                  <span className="status-count">
-                    {safeActiveIndex + 1} / {chronologicalRecords.length}
-                  </span>
                 )}
               </div>
 
-              {chronologicalRecords.length > 1 && (
-                <div className="diary-deck-toolbar__nav">
-                  {sameMonthEntries.length >= 2 && (
-                    <span className="status-count">
-                      {safeActiveIndex + 1} / {chronologicalRecords.length}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className="deck-nav-btn"
-                    onClick={() =>
-                      safeActiveIndex > 0 &&
-                      scrollToCardIndex(safeActiveIndex - 1, "smooth")
-                    }
-                    disabled={safeActiveIndex <= 0}
-                    aria-label="이전 모임 기록"
-                  >
-                    <ChevronLeft size={16} strokeWidth={1.9} />
-                  </button>
-                  <button
-                    type="button"
-                    className="deck-nav-btn"
-                    onClick={() =>
-                      safeActiveIndex < chronologicalRecords.length - 1 &&
-                      scrollToCardIndex(safeActiveIndex + 1, "smooth")
-                    }
-                    disabled={
-                      safeActiveIndex >= chronologicalRecords.length - 1
-                    }
-                    aria-label="다음 모임 기록"
-                  >
-                    <ChevronRight size={16} strokeWidth={1.9} />
-                  </button>
-                </div>
-              )}
+              <div className="diary-deck-toolbar__nav">
+                <span className="status-count">
+                  {safeActiveIndex + 1} / {chronologicalRecords.length}
+                </span>
+                {chronologicalRecords.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="deck-nav-btn"
+                      onClick={() =>
+                        safeActiveIndex > 0 &&
+                        scrollToCardIndex(safeActiveIndex - 1, "smooth")
+                      }
+                      disabled={safeActiveIndex <= 0}
+                      aria-label="이전 모임 기록"
+                    >
+                      <ChevronLeft size={16} strokeWidth={1.9} />
+                    </button>
+                    <button
+                      type="button"
+                      className="deck-nav-btn"
+                      onClick={() =>
+                        safeActiveIndex < chronologicalRecords.length - 1 &&
+                        scrollToCardIndex(safeActiveIndex + 1, "smooth")
+                      }
+                      disabled={
+                        safeActiveIndex >= chronologicalRecords.length - 1
+                      }
+                      aria-label="다음 모임 기록"
+                    >
+                      <ChevronRight size={16} strokeWidth={1.9} />
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
 
             {/* 3. 활성 카드 높이에 맞춰 부드럽게 수축·확장하는 뷰포트 래퍼 */}

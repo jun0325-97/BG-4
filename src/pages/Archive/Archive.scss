@@ -564,7 +564,7 @@
   &__head,
   &__row {
     display: grid;
-    grid-template-columns: minmax(112px, 1.85fr) repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(106px, 1.75fr) repeat(4, minmax(0, 1fr));
     align-items: center;
     column-gap: 3px;
   }
@@ -692,19 +692,28 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
 
-    // 1등 / 최다승: 멤버 고유 파스텔 필로 한눈에 강조
+    // 1등: 통일된 차콜 캡슐로 알록달록함을 잡되 작은 컬러 점으로 멤버 포인트 유지
     &--first {
-      font-size: 0.69rem;
+      gap: 3.5px;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 2.5px 7.5px;
+      padding: 2.5px 6.5px;
       border-radius: 999px;
-      background: #ffffff;
-      color: $color-ink;
+      background: $color-ink;
+      color: #ffffff;
 
-      &[data-color="red"]    { background: $tint-red-bg; color: $tint-red-text; }
-      &[data-color="blue"]   { background: $tint-blue-bg; color: $tint-blue-text; }
-      &[data-color="green"]  { background: $tint-green-bg; color: $tint-green-text; }
-      &[data-color="yellow"] { background: $tint-yellow-bg; color: $tint-yellow-text; }
+      .rm-first-dot {
+        width: 4.5px;
+        height: 4.5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: #ffffff;
+      }
+
+      &[data-color="red"] .rm-first-dot    { background: #ff6b57; }
+      &[data-color="blue"] .rm-first-dot   { background: #4da3ff; }
+      &[data-color="green"] .rm-first-dot  { background: #2bd48f; }
+      &[data-color="yellow"] .rm-first-dot { background: #ffc43d; }
     }
 
     // 2등~4등: 배경 없이 단정한 텍스트로 1등과 대비
